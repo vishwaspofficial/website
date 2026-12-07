@@ -6,6 +6,8 @@ A lightweight, static blog for GitHub Pages or another static host. It has no se
 
 Open `index.html` in a browser. The site uses hash-based navigation, so it works without a web server.
 
+For the full step-by-step authoring instructions, see the [Write a story guide](./writestory.md).
+
 ## Publish a story
 
 Open `blogs/posts.js` and add a story object to the `window.fieldNotesStories` array. Each story has:
