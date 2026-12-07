@@ -31,7 +31,9 @@ The image is used on both the home-page card and article cover. Leave out `thumb
 
 For in-article media, add a `blocks` array to the story. Blocks appear in the same order as the array. Existing stories using `paragraphs` continue to work; when a story has `blocks`, those blocks are used for its article body.
 
-Upload pictures, MP4 videos, and SVG/PNG diagrams to `assets/blog-media/`. If the folder does not exist yet, create it while uploading your first file. Use simple filenames without spaces. Example:
+Upload pictures, MP4 videos, and SVG/PNG diagrams to `assets/blog-media/`. The folder now exists and contains `sample-workbench.svg`, which is used by the first sample story in `blogs/posts.js`. In GitHub, open the folder and choose **Add file → Upload files**. Use simple filenames without spaces.
+
+The first sample story in `blogs/posts.js` is a working rich-media example with an in-article image, a YouTube embed, a Mermaid flowchart, and a quote. Its YouTube video is a Google for Developers demo; replace its video ID when adapting the example for your own post.
 
 ```js
 {

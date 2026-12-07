@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title description">
+  <title id="title">A small project workspace</title>
+  <desc id="description">An illustration of a laptop, notebook, and small circuit board on a workbench.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#29201f" />
+      <stop offset="1" stop-color="#121719" />
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#394849" />
+      <stop offset="1" stop-color="#172326" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" rx="28" fill="url(#background)" />
+  <circle cx="1000" cy="135" r="155" fill="#ff7968" opacity=".08" />
+  <circle cx="100" cy="570" r="190" fill="#82c7b1" opacity=".06" />
+  <text x="74" y="106" fill="#ff9a8d" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="3">A SMALL PROJECT WORKSPACE</text>
+  <text x="74" y="164" fill="#f3eeeb" font-family="Arial, sans-serif" font-size="42" font-weight="700">Start with one small step</text>
+  <rect x="510" y="242" width="510" height="310" rx="20" fill="#101315" stroke="#71817e" stroke-width="4" />
+  <rect x="536" y="268" width="458" height="254" rx="10" fill="url(#screen)" />
+  <path d="M470 558h590l55 34c9 6 5 20-6 20H422c-11 0-15-14-6-20l54-34Z" fill="#9ba8a3" />
+  <path d="M630 578h270l-14 17H646l-16-17Z" fill="#64736f" />
+  <rect x="120" y="360" width="265" height="168" rx="18" fill="#d8c6a9" transform="rotate(-7 120 360)" />
+  <path d="m160 405 165-20M164 439l165-20M169 473l165-20" stroke="#8c7d68" stroke-linecap="round" stroke-width="5" transform="rotate(-7 120 360)" />
+  <rect x="350" y="437" width="176" height="118" rx="12" fill="#246d64" stroke="#69b7a0" stroke-width="4" />
+  <rect x="382" y="461" width="62" height="48" rx="5" fill="#152d2d" stroke="#a2d0b9" stroke-width="3" />
+  <circle cx="473" cy="476" r="10" fill="#ffbd71" />
+  <circle cx="473" cy="516" r="10" fill="#ff7968" />
+  <path d="M394 509v24m22-24v24m-66-31h22m-22 16h22m107-56h24m-24 17h24m-24 40h24" stroke="#bce0c7" stroke-linecap="round" stroke-width="4" />
+  <path d="M444 461V410h85m-92 72h-43" fill="none" stroke="#ffbd71" stroke-linecap="round" stroke-width="4" stroke-dasharray="8 8" />
+  <text x="760" y="370" fill="#8fe0bc" font-family="Arial, sans-serif" font-size="24" font-weight="700" text-anchor="middle">PLAN</text>
+  <text x="760" y="417" fill="#d8e4de" font-family="Arial, sans-serif" font-size="20" text-anchor="middle">Build a tiny first version</text>
+  <path d="M660 450h200" stroke="#ff927f" stroke-linecap="round" stroke-width="5" />
+  <text x="760" y="489" fill="#d8e4de" font-family="Arial, sans-serif" font-size="18" text-anchor="middle">Test it. Learn. Improve.</text>
+  <text x="74" y="619" fill="#b9c3be" font-family="Arial, sans-serif" font-size="17">A sample illustration for the rich-media blog demo</text>
+</svg>
