@@ -8,6 +8,11 @@ const appLayout = document.querySelector(".app-layout");
 const sidebar = document.querySelector("#sidebar");
 const menuToggle = document.querySelector("#menu-toggle");
 const categories = ["All stories", "Build logs", "Ideas", "Everyday"];
+const STORIES_PER_PAGE = 5;
+const ARTICLE_CONTENT_CACHE_LIMIT = 5;
+const articleContentRequests = new Map();
+const articleContentCache = new Map();
+window.fieldNotesArticles = window.fieldNotesArticles || Object.create(null);
 const socialProfiles = [
   { name: "GitHub", handle: "@vishwaspofficial", url: "https://github.com/vishwaspofficial", key: "github" },
   { name: "Instagram", handle: "@vishwaspofficial", url: "https://www.instagram.com/vishwaspofficial/", key: "instagram" },
@@ -34,6 +39,7 @@ const recentVlogs = [
 const projects = window.fieldNotesProjects;
 let activeCategory = "All stories";
 let query = "";
+let currentStoryPage = 1;
 let activeBanner = 0;
 let bannerTimer = null;
 
@@ -100,14 +106,8 @@ function escapeHtml(value) {
 }
 
 function storyMatches(story, search) {
-  const paragraphs = Array.isArray(story.paragraphs) ? story.paragraphs.join(" ") : "";
-  const blocks = Array.isArray(story.blocks)
-    ? story.blocks
-      .flatMap((block) => [block?.text, block?.title, block?.alt, block?.caption, block?.code])
-      .filter((value) => typeof value === "string")
-      .join(" ")
-    : "";
-  const haystack = `${story.title} ${story.topic} ${story.excerpt} ${paragraphs} ${blocks}`.toLowerCase();
+  const keywords = Array.isArray(story.keywords) ? story.keywords.join(" ") : "";
+  const haystack = `${story.title} ${story.topic} ${story.excerpt} ${keywords}`.toLowerCase();
   return haystack.includes(search.toLowerCase());
 }
 
@@ -630,11 +630,17 @@ function updateVlogControls() {
 
 function renderHome({ savedOnly = false } = {}) {
   const saved = new Set(getSaved());
-  const matching = stories.slice(0, 10).filter((story) => {
+  const matching = stories.filter((story) => {
     const categoryMatches = savedOnly || activeCategory === "All stories" || story.topic === activeCategory;
     const savedMatches = !savedOnly || saved.has(story.slug);
     return categoryMatches && savedMatches && storyMatches(story, query);
   });
+  const pageCount = Math.max(1, Math.ceil(matching.length / STORIES_PER_PAGE));
+  currentStoryPage = Math.min(currentStoryPage, pageCount);
+  const pageStories = matching.slice(
+    (currentStoryPage - 1) * STORIES_PER_PAGE,
+    currentStoryPage * STORIES_PER_PAGE
+  );
   const heading = savedOnly ? "Saved stories" : query ? `Search results` : "Latest stories";
   const emptyTitle = savedOnly ? "Nothing saved yet" : query ? "No stories found" : "No stories here yet";
   const emptyCopy = savedOnly
@@ -688,12 +694,17 @@ function renderHome({ savedOnly = false } = {}) {
         ${categories.map((category) => `<button class="category-chip${activeCategory === category ? " active" : ""}" type="button" data-category="${escapeHtml(category)}" aria-pressed="${activeCategory === category}">${escapeHtml(category)}</button>`).join("")}
       </div>`}
       <div class="section-heading">
-        <h2>${heading}</h2>
+        <h2 id="story-list-heading">${heading}</h2>
         <p>${matching.length} ${matching.length === 1 ? "story" : "stories"} to settle into</p>
       </div>
       <div class="story-grid">
-        ${matching.length ? matching.map(cardTemplate).join("") : `<div class="empty-state"><strong>${emptyTitle}</strong><p>${emptyCopy}</p></div>`}
+        ${matching.length ? pageStories.map(cardTemplate).join("") : `<div class="empty-state"><strong>${emptyTitle}</strong><p>${emptyCopy}</p></div>`}
       </div>
+      ${pageCount > 1 ? `<nav class="story-pagination" aria-label="Story pagination">
+        <button class="story-page-button" type="button" data-story-page="${currentStoryPage - 1}" ${currentStoryPage === 1 ? "disabled" : ""}>Previous</button>
+        <span aria-live="polite">Page ${currentStoryPage} of ${pageCount}</span>
+        <button class="story-page-button" type="button" data-story-page="${currentStoryPage + 1}" ${currentStoryPage === pageCount ? "disabled" : ""}>Next</button>
+      </nav>` : ""}
     </div>`;
   setActiveNav(savedOnly ? "saved" : "home");
   setupBannerCarousel();
@@ -704,13 +715,85 @@ function renderHome({ savedOnly = false } = {}) {
   }
 }
 
+function getCachedArticleContent(slug) {
+  const content = window.fieldNotesArticles[slug];
+  if (!content) return null;
+
+  articleContentCache.delete(slug);
+  articleContentCache.set(slug, content);
+  while (articleContentCache.size > ARTICLE_CONTENT_CACHE_LIMIT) {
+    const oldestSlug = articleContentCache.keys().next().value;
+    articleContentCache.delete(oldestSlug);
+    delete window.fieldNotesArticles[oldestSlug];
+  }
+  return content;
+}
+
+function loadArticleContent(story) {
+  const cachedContent = getCachedArticleContent(story.slug);
+  if (cachedContent) return Promise.resolve(cachedContent);
+
+  const pendingRequest = articleContentRequests.get(story.slug);
+  if (pendingRequest) return pendingRequest;
+
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(story.slug)) {
+    return Promise.reject(new Error("This story has an invalid URL slug."));
+  }
+
+  const request = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = `./blogs/articles/${encodeURIComponent(story.slug)}.js`;
+    script.async = true;
+    script.onload = () => {
+      script.remove();
+      const content = window.fieldNotesArticles[story.slug];
+      if (!content || (!Array.isArray(content.paragraphs) && !Array.isArray(content.blocks))) {
+        reject(new Error("The article file did not provide paragraphs or content blocks."));
+        return;
+      }
+      getCachedArticleContent(story.slug);
+      resolve(content);
+    };
+    script.onerror = () => {
+      script.remove();
+      reject(new Error(`Could not load blogs/articles/${story.slug}.js.`));
+    };
+    document.head.appendChild(script);
+  }).finally(() => {
+    articleContentRequests.delete(story.slug);
+  });
+
+  articleContentRequests.set(story.slug, request);
+  return request;
+}
+
 function renderArticle(slug) {
-  const story = stories.find((item) => item.slug === slug);
-  if (!story) {
+  const storyMetadata = stories.find((item) => item.slug === slug);
+  if (!storyMetadata) {
     view.innerHTML = `<div class="page-wrap"><div class="empty-state"><strong>That story isn’t here</strong><p>It may have moved, or the link might be out of date.</p><a class="back-link" href="#/home">${icon("back")} Back to all stories</a></div></div>`;
     setActiveNav("");
     return;
   }
+  const content = getCachedArticleContent(slug);
+  if (!content) {
+    view.innerHTML = `<div class="page-wrap"><div class="empty-state" role="status" aria-live="polite"><strong>Loading story…</strong><p>The article is being loaded.</p></div></div>`;
+    setActiveNav("");
+    loadArticleContent(storyMetadata).then(() => {
+      const [route, currentSlug] = decodeURIComponent(location.hash.slice(2)).split("/");
+      if (route === "post" && currentSlug === slug) renderArticle(slug);
+    }).catch((error) => {
+      const [route, currentSlug] = decodeURIComponent(location.hash.slice(2)).split("/");
+      if (route !== "post" || currentSlug !== slug) return;
+      const message = error instanceof Error ? error.message : "The article could not be loaded.";
+      view.innerHTML = `<div class="page-wrap"><div class="empty-state" role="alert"><strong>Couldn’t load this story</strong><p>${escapeHtml(message)}</p><a class="back-link" href="#/home">${icon("back")} Back to all stories</a></div></div>`;
+    });
+    return;
+  }
+  const story = {
+    ...storyMetadata,
+    paragraphs: content.paragraphs,
+    blocks: content.blocks,
+  };
   const isSaved = getSaved().includes(story.slug);
   const vote = getVote(story.slug);
   view.innerHTML = `
@@ -1027,7 +1110,17 @@ document.addEventListener("click", async (event) => {
   const categoryButton = event.target.closest("[data-category]");
   if (categoryButton) {
     activeCategory = categoryButton.dataset.category;
+    currentStoryPage = 1;
     renderHome();
+    return;
+  }
+
+  const storyPageButton = event.target.closest("[data-story-page]");
+  if (storyPageButton) {
+    currentStoryPage = Number(storyPageButton.dataset.storyPage);
+    const route = location.hash.slice(2).split("/")[0];
+    renderHome({ savedOnly: route === "saved" });
+    document.querySelector("#story-list-heading")?.scrollIntoView({ block: "start", behavior: "smooth" });
     return;
   }
 
@@ -1099,12 +1192,14 @@ searchForm.addEventListener("submit", (event) => {
   event.preventDefault();
   query = searchInput.value.trim();
   activeCategory = "All stories";
+  currentStoryPage = 1;
   if (location.hash !== "#/home") location.hash = "/home";
   else renderHome();
 });
 
 searchInput.addEventListener("input", () => {
   query = searchInput.value.trim();
+  currentStoryPage = 1;
   const route = location.hash.slice(2).split("/")[0];
   if (!route || route === "home") renderHome();
   else if (route === "saved") renderHome({ savedOnly: true });

@@ -4,7 +4,7 @@ This guide explains how to write and publish a post with text, photos, videos, a
 
 Maintenance: Whenever the blog authoring workflow, media blocks, or publishing instructions change, update this guide in the same change.
 
-The site is static: there is no separate admin dashboard or database. Posts live in [`blogs/posts.js`](./blogs/posts.js), and images and uploaded media live in the repository. The **Write a story** button opens the post data file on GitHub.
+The site is static: there is no separate admin dashboard or database. The small story index lives in [`blogs/posts.js`](./blogs/posts.js), while each full article body lives in its own file under [`blogs/articles/`](./blogs/articles/). Images and uploaded media live in the repository. The **Write a story** button opens the index file on GitHub.
 
 ## 1. Plan your story
 
@@ -25,7 +25,7 @@ In the GitHub repository, open the relevant folder and select **Add file → Upl
 - `assets/blog-thumbnails/` is for the optional cover thumbnail shown on the homepage card and at the top of the article.
 - `assets/blog-media/` is for photos and diagrams that appear inside the article, plus MP4 video files.
 
-The `assets/blog-media/` folder already contains `sample-workbench.svg`, used by the rich-media example story at the top of `blogs/posts.js`.
+The `assets/blog-media/` folder already contains `sample-workbench.svg`, used by the rich-media example in `blogs/articles/small-steps-big-projects.js`.
 
 Use short filenames with lowercase letters, numbers, and hyphens, for example `robot-prototype.webp`. Paths and capitalization must match exactly. Upload the media file before adding its path to the post.
 
@@ -34,7 +34,7 @@ Use short filenames with lowercase letters, numbers, and hyphens, for example `r
 - Use JPG, PNG, WebP, GIF, AVIF, or SVG for an in-article `image` block.
 - Use SVG, PNG, or WebP for a `diagram` block.
 - Add descriptive `alt` text so readers using assistive technology understand the image.
-- Compress large images before uploading. A wide image around 1200 × 675 pixels works well for many photos.
+- Compress large images before uploading. A wide image around 1200 × 675 pixels works well for many photos; aim for roughly 100–300 KB when the image still looks clear.
 - A `thumbnail` is separate from article images. If you omit it, the site displays the generated color cover instead.
 
 ### Video tips
@@ -43,19 +43,29 @@ Use short filenames with lowercase letters, numbers, and hyphens, for example `r
 - **Uploaded video:** use an MP4 file in `assets/blog-media/`. MP4 files use your hosting storage and bandwidth, so YouTube is usually better for longer videos.
 - The YouTube embed uses `youtube-nocookie.com`. If you have configured a restrictive Content Security Policy on your host, its `frame-src` must allow `https://www.youtube-nocookie.com`. Do not add `unsafe-eval` for video embeds.
 
+### Compress articles and media
+
+- **Article text:** the site loads the full article only after a reader opens it, and the host can compress JavaScript text files with Brotli or Gzip. Keep writing in the normal `.js` files; do not zip them or upload manually compressed `.gz` copies. If Hostinger offers a Brotli/Gzip setting for text assets, enable it. You can check the article request in your browser’s Network panel for a `Content-Encoding: br` or `gzip` response.
+- **Keep writing focused:** remove repeated explanations and unrelated detail, but do not remove context readers need. Short paragraphs and useful headings make long articles easier to read; they do not require a special compression format.
+- **Photos and thumbnails:** resize close to the largest display size (about 1200 pixels wide for an in-article image) and export as WebP or AVIF when possible. Use JPG for photos if those formats are inconvenient. Avoid uploading an original camera image when a smaller export looks the same on the page.
+- **Diagrams:** prefer a simple SVG for crisp lines and small file size. For raster diagrams, use WebP or PNG at the size readers will see; PNG is useful when transparency or sharp text matters.
+- **Video:** YouTube is usually the best choice for longer clips because MP4s take substantial repository storage and visitor bandwidth. If you upload a short MP4, export H.264 video with AAC audio at 720p; around 2–5 Mbps is a reasonable starting point. At that rate, one minute is roughly 15–38 MB. Article videos do not load on the homepage, but a reader who opens the article still has to stream the clip.
+- **Check before uploading:** compare the exported image or video with the original, confirm that important details remain readable, and keep the smaller file only if it still looks good.
+
 ## 3. Add a post
 
 1. On the site, click **Write a story**. On mobile, open the sidebar to find it.
 2. Sign in to GitHub with an account that can edit the repository.
-3. In `blogs/posts.js`, add your story object near the beginning of the `window.fieldNotesStories` array, after the opening `[` and before the older stories.
-4. Fill in the post details and add a `blocks` array.
-5. Remove any example media blocks you are not using, or replace their paths and IDs with your own.
+3. In `blogs/posts.js`, add a small metadata object near the beginning of the `window.fieldNotesStories` array, after the opening `[` and before older stories.
+4. In GitHub, choose **Add file → Create new file** and enter `blogs/articles/<slug>.js`, replacing `<slug>` with the exact slug from the index record.
+5. Add the article’s `paragraphs` or `blocks` to that file. Upload any referenced media to the appropriate folder.
+6. Commit the index, article, and media files together so the story and its content are published at the same time.
 
-The homepage shows up to 10 stories, in array order. Put the newest stories first.
+The homepage shows five stories per page, in array order. Put the newest stories first. The lightweight index contains metadata for all stories so that pagination and filtering work; the full text and media blocks are fetched only when a reader opens a story. Search checks the title, topic, excerpt, and `keywords` in the index, not the unloaded article body.
 
-### Copyable rich-media post template
+### Copyable story templates
 
-Replace the example text, date, filenames, and video ID. Upload each referenced file first. If you do not have a YouTube video or MP4, remove that block.
+Add this record to `blogs/posts.js`. Replace the slug and details, and add a few useful search keywords:
 
 ```js
 {
@@ -68,6 +78,14 @@ Replace the example text, date, filenames, and video ID. Upload each referenced 
   cover: "start with a small version",
   thumbnail: "./assets/blog-thumbnails/my-cover.jpg",
   excerpt: "A one-sentence preview that explains what readers will learn.",
+  keywords: ["prototype", "robot", "testing"],
+},
+```
+
+Create `blogs/articles/my-project-build-log.js` with the article body. Replace the example text, filenames, and video ID. Upload referenced files first; remove any media blocks you are not using.
+
+```js
+window.fieldNotesArticles["my-project-build-log"] = {
   blocks: [
     {
       type: "paragraph",
@@ -85,7 +103,7 @@ Replace the example text, date, filenames, and video ID. Upload each referenced 
     },
     {
       type: "youtube",
-      videoId: "YOUR_11_CHARACTER_ID",
+      videoId: "M7lc1UVf-VE",
       title: "A short title describing the video",
       caption: "Optional caption shown below the video."
     },
@@ -117,14 +135,14 @@ Replace the example text, date, filenames, and video ID. Upload each referenced 
       text: "End with your main takeaway or the next thing you plan to try."
     }
   ]
-},
+};
 ```
 
-`YOUR_11_CHARACTER_ID` and the file paths above are placeholders. Replace them with real values or remove those blocks. An invalid media block displays an explanation in the article instead of rendering arbitrary HTML.
+The YouTube ID above is an example; replace it with your own 11-character video ID. The metadata `slug`, article filename, and `window.fieldNotesArticles` key must match exactly. An invalid media block displays an explanation in the article instead of rendering arbitrary HTML.
 
 ## 4. Choose the content format
 
-Each story can use either:
+Each article file in `blogs/articles/` can use either:
 
 - `paragraphs`: a simple array of plain-text paragraphs, as used by older stories; or
 - `blocks`: an ordered array of text and media items, for a mixed-media story.
@@ -175,18 +193,18 @@ Node labels can use `[box]`, `{decision}`, or `(rounded box)` shapes. Connection
 - `cover`: short text for the generated cover if there is no thumbnail.
 - `thumbnail`: optional path to the cover image in `assets/blog-thumbnails/`.
 - `excerpt`: a concise summary shown on the card and article header.
-- `blocks` or `paragraphs`: the article content.
+- `keywords`: optional search terms, such as `["prototype", "testing"]`. Search checks these along with the title, topic, and excerpt.
 
-The first story in `blogs/posts.js` is a working example with an in-article image, a YouTube embed, a Mermaid flowchart, and a quote. Its YouTube video is a Google for Developers demo; replace its ID when adapting the example for your own post.
+Article content is not stored in `blogs/posts.js`. Put either `paragraphs` or `blocks` in `blogs/articles/<slug>.js`; the filename and the key inside `window.fieldNotesArticles` must match the metadata slug. The first example, `blogs/articles/small-steps-big-projects.js`, includes an in-article image, a YouTube embed, a Mermaid flowchart, and a quote. Its YouTube video is a Google for Developers demo; replace its ID when adapting the example for your own post.
 
 ## 6. Check and publish
 
 Before committing:
 
 - Check that the story object is inside the array and separated from neighboring objects with commas.
-- Check that every filename, capitalization, and folder path matches the uploaded file.
-- Replace `YOUR_11_CHARACTER_ID` with a real YouTube ID.
-- Make sure you have not left an example MP4 or image path in the post unless that file exists.
+- Check that the metadata slug, article filename, and article data key all match exactly.
+- Check that every media filename, capitalization, and folder path matches the uploaded file.
+- Make sure you have not left an example MP4 or image path in the article unless that file exists.
 - Preview the article locally by opening `index.html`, then click the story card. YouTube embeds may need to be checked on the hosted domain because browsers can restrict embeds opened from a local `file://` URL.
 
 In GitHub, choose **Commit changes** and use a message such as `Add blog: What I learned building my project`. If Hostinger is connected for automatic deployment, wait for its deployment to finish. Otherwise, upload the changed post data and media files to Hostinger as well.
@@ -196,5 +214,6 @@ In GitHub, choose **Commit changes** and use a message such as `Add blog: What I
 - **Broken article image, diagram, or video:** Check the exact path, spelling, and capitalization. Article media blocks use `./assets/blog-media/`; cover thumbnails use `./assets/blog-thumbnails/`.
 - **YouTube player does not appear:** Use the 11-character video ID, make sure the video allows embedding, and check Hostinger’s `frame-src` setting if you use a restrictive CSP.
 - **Mermaid error:** Check the first line’s direction, use supported node syntax, and put only one connection on each line.
-- **Page fails after editing:** Check for a missing comma, quote, bracket, or backtick in `blogs/posts.js`. Keep text as JavaScript strings; use `\"` to include a double quote inside a double-quoted string.
+- **Story content does not load:** Check that `blogs/articles/<slug>.js` exists and that its key matches the slug in `blogs/posts.js`. Check the browser console for a syntax error.
+- **Page fails after editing:** Check for a missing comma, quote, bracket, or backtick in the file you changed. Keep text as JavaScript strings; use `\"` to include a double quote inside a double-quoted string.
 - **CSP warning mentions `eval`:** This site’s Mermaid renderer does not use `eval`. Do not add `unsafe-eval`; identify the script source shown alongside the browser’s actual warning.

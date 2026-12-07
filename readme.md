@@ -6,20 +6,26 @@ A lightweight, static blog for GitHub Pages or another static host. It has no se
 
 Open `index.html` in a browser. The site uses hash-based navigation, so it works without a web server.
 
-For the full step-by-step authoring instructions, see the [Write a story guide](./writestory.md).
+For step-by-step authoring, publishing, and media-compression instructions, see the [Write a story guide](./writestory.md).
 
 ## Publish a story
 
-Open `blogs/posts.js` and add a story object to the `window.fieldNotesStories` array. Each story has:
+Add a compact story record near the beginning of `window.fieldNotesStories` in `blogs/posts.js`, then add its body in a separate file named `blogs/articles/<slug>.js`. For example, a story with the slug `building-a-small-robot` needs `blogs/articles/building-a-small-robot.js`.
+
+The index record contains:
 
 - `slug`: unique URL-safe identifier
 - `title`, `topic`, `date`, `readTime`, `excerpt`
 - `className`: choose one of `thumb-1` through `thumb-9` for the cover colours
 - `cover`: short text shown on the cover
 - `thumbnail` (optional): image path for the card thumbnail and article cover
-- `paragraphs`: an array of story paragraphs, or use `blocks` for a post with mixed text and media
+- `keywords`: short search terms related to the story
 
-The “Write a story” button opens this repository’s `blogs/posts.js` editor on GitHub. On mobile, open the sidebar to find the button. Commit your changes to publish them. Sample stories are included to preview the layout.
+The article file contains either a `paragraphs` array or a `blocks` array. The site loads the small index for listing and search, then loads an article body only when a reader opens it. The homepage displays five stories per page; use the Previous and Next buttons to browse more.
+
+Search checks titles, topics, summaries, and `keywords`, not the unloaded article body. Add useful keywords to each index record if you want readers to find a story by a specific subject.
+
+The “Write a story” button opens this repository’s `blogs/posts.js` editor on GitHub. On mobile, open the sidebar to find the button. Add the matching file under `blogs/articles/` as well, then commit both files to publish the story. Sample stories are included to preview the layout.
 
 To use your own thumbnail, add the image to `assets/blog-thumbnails/` and set its relative path in the story object:
 
@@ -31,22 +37,14 @@ The image is used on both the home-page card and article cover. Leave out `thumb
 
 ## Add pictures, videos, and diagrams inside a story
 
-For in-article media, add a `blocks` array to the story. Blocks appear in the same order as the array. Existing stories using `paragraphs` continue to work; when a story has `blocks`, those blocks are used for its article body.
+For in-article media, add a `blocks` array to the article file. Blocks appear in the same order as the array. Use `paragraphs` for a text-only story or `blocks` for a mixed-media story.
 
-Upload pictures, MP4 videos, and SVG/PNG diagrams to `assets/blog-media/`. The folder now exists and contains `sample-workbench.svg`, which is used by the first sample story in `blogs/posts.js`. In GitHub, open the folder and choose **Add file → Upload files**. Use simple filenames without spaces.
+Upload pictures, MP4 videos, and SVG/PNG diagrams to `assets/blog-media/`. The folder contains `sample-workbench.svg`, which is used by `blogs/articles/small-steps-big-projects.js`. In GitHub, open the folder and choose **Add file → Upload files**. Use simple filenames without spaces.
 
-The first sample story in `blogs/posts.js` is a working rich-media example with an in-article image, a YouTube embed, a Mermaid flowchart, and a quote. Its YouTube video is a Google for Developers demo; replace its video ID when adapting the example for your own post.
+The first sample article is a working rich-media example with an in-article image, a YouTube embed, a Mermaid flowchart, and a quote. Its YouTube video is a Google for Developers demo; replace its video ID when adapting the example for your own post.
 
 ```js
-{
-  slug: "building-a-small-robot",
-  title: "Building a small robot",
-  topic: "Build logs",
-  date: "Dec 7, 2026",
-  readTime: "5 min read",
-  className: "thumb-1",
-  cover: "first prototype",
-  excerpt: "What I learned while building and testing a small robot.",
+window.fieldNotesArticles["building-a-small-robot"] = {
   blocks: [
     { type: "paragraph", text: "Start with a short introduction to the project." },
     {
@@ -83,7 +81,7 @@ The first sample story in `blogs/posts.js` is a working rich-media example with 
     },
     { type: "paragraph", text: "Finish with what you learned or what you plan to try next." }
   ]
-},
+};
 ```
 
 Supported block types:
@@ -136,13 +134,13 @@ Add your QR image to the repository and keep the preview-placeholder disclaimer 
 ## Included features
 
 - Responsive YouTube-inspired header, sidebar, category chips, and story cards
-- Home page shows up to 10 blog posts and has a carousel with up to 10 vlog thumbnails; update `window.fieldNotesStories` in `blogs/posts.js` and `recentVlogs` in `app.js`
+- Home page shows five blog posts per page; story metadata lives in `blogs/posts.js`, while each full article is loaded from `blogs/articles/<slug>.js` only when opened. The page also has a carousel with up to 10 vlog thumbnails; update `recentVlogs` in `app.js`
 - Optional blog thumbnails can be uploaded to `assets/blog-thumbnails/`; articles support in-post images, YouTube embeds, MP4 videos, uploaded diagrams, and Mermaid-style flowcharts
 - Recent projects appear above the Twitch player, which shows stream details when live
 - For real vlog entries, update the video URL, title, thumbnail label, and `className` in `recentVlogs`, then set `isSample` to `false`
 - Hire page is linked from the top bar and sidebar; update its service descriptions and contact links in `renderHire()` in `app.js`
 - Projects and Useful links pages are linked from the sidebar; Projects is also linked from Hire Me, and mobile visitors can open “Write a story” from the sidebar
-- Search across story titles, topics, summaries, and article text
+- Search across story titles, topics, summaries, and index keywords
 - Individual article pages, browser back/forward navigation, and share links
 - Like/dislike votes and displayed counts are stored locally in each reader’s browser; they are not shared or aggregated
 - Saved stories stored in the visitor’s browser
