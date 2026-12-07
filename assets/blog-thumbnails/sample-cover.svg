@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="title description">
+  <title id="title">Small steps, big changes</title>
+  <desc id="description">Abstract purple rings over a dark background with the words Small steps.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#503a86"/>
+      <stop offset="1" stop-color="#171923"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#b39aff" stop-opacity=".76"/>
+      <stop offset="1" stop-color="#a88af5" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#background)"/>
+  <circle cx="930" cy="320" r="430" fill="url(#glow)"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".2">
+    <circle cx="950" cy="360" r="220"/>
+    <circle cx="950" cy="360" r="270"/>
+    <circle cx="950" cy="360" r="320"/>
+  </g>
+  <text x="100" y="350" fill="#fff" font-family="Arial, sans-serif" font-size="108" font-weight="700" letter-spacing="-5">small steps</text>
+  <path d="M105 390h285" stroke="#d3c4ff" stroke-width="5"/>
+  <text x="105" y="445" fill="#e1d7ff" font-family="Arial, sans-serif" font-size="28" letter-spacing="5">BIG PROJECTS, ONE STEP AT A TIME</text>
+</svg>

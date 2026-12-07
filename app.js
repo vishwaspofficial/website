@@ -7,6 +7,7 @@ const stories = [
     readTime: "4 min read",
     className: "thumb-1",
     cover: "start small",
+    thumbnail: "./assets/blog-thumbnails/sample-cover.svg",
     excerpt: "A reminder that the best way to start a big idea is to make the first version almost laughably small.",
     paragraphs: [
       "Big projects have a way of becoming intimidating before they even begin. We picture the finished thing, every feature polished and every edge case handled, and then wonder why opening a blank file feels so hard.",
@@ -142,6 +143,22 @@ const stories = [
       "I’m trying to see restarts as edits rather than erasures. Keep the lessons, leave the clutter, and make the next step a little clearer.",
       "That feels like a much kinder way to begin."
     ]
+  },
+  {
+    slug: "small-habits-for-new-ideas",
+    title: "The small habit that keeps new ideas moving",
+    topic: "Ideas",
+    date: "Oct 3, 2026",
+    readTime: "4 min read",
+    className: "thumb-1",
+    cover: "keep going",
+    excerpt: "A quick note on making room for the ideas you want to come back to.",
+    paragraphs: [
+      "I used to trust myself to remember every good idea. That worked right up until the next busy day, when the thought had disappeared and I couldn’t quite remember what made it feel exciting.",
+      "Now I keep a tiny running note. One sentence is enough: what the idea is, why it caught my attention, and the next small thing I could try.",
+      "It takes less than a minute, but it turns a passing thought into something I can return to when I have time and energy.",
+      "The goal isn’t to collect more ideas. It’s to make the good ones easier to pick up again."
+    ]
   }
 ];
 
@@ -152,8 +169,33 @@ const appLayout = document.querySelector(".app-layout");
 const sidebar = document.querySelector("#sidebar");
 const menuToggle = document.querySelector("#menu-toggle");
 const categories = ["All stories", "Build logs", "Ideas", "Everyday"];
+const socialProfiles = [
+  { name: "GitHub", handle: "@vishwaspofficial", url: "https://github.com/vishwaspofficial", key: "github" },
+  { name: "Instagram", handle: "@vishwaspofficial", url: "https://www.instagram.com/vishwaspofficial/", key: "instagram" },
+  { name: "YouTube", handle: "@vishwaspofficial", url: "https://www.youtube.com/@vishwaspofficial", key: "youtube" },
+  { name: "Twitch", handle: "@vishwaspofficial", url: "https://www.twitch.tv/vishwaspofficial/", key: "twitch" },
+  { name: "X / Twitter", handle: "@vishwaspoffic", url: "https://x.com/vishwaspoffic", key: "x" },
+  { name: "Threads", handle: "@vishwaspofficial", url: "https://www.threads.com/@vishwaspofficial", key: "threads" },
+  { name: "LinkedIn", handle: "Vishwas P", url: "https://www.linkedin.com/in/vishwas-p-45bbb2365/", key: "linkedin" },
+  { name: "Discord", handle: "vishwaspofficial", key: "discord" }
+];
+const youtubeVideosUrl = "https://www.youtube.com/@vishwaspofficial/videos";
+const recentVlogs = [
+  { title: "A day in my life", cover: "a day in the life", className: "vlog-thumb-1", url: youtubeVideosUrl, isSample: true },
+  { title: "Building something from scratch", cover: "build with me", className: "vlog-thumb-2", url: youtubeVideosUrl, isSample: true },
+  { title: "A little behind the scenes", cover: "behind the scenes", className: "vlog-thumb-3", url: youtubeVideosUrl, isSample: true },
+  { title: "My current setup and tools", cover: "my setup", className: "vlog-thumb-4", url: youtubeVideosUrl, isSample: true },
+  { title: "Weekend notes and new ideas", cover: "weekend vlog", className: "vlog-thumb-5", url: youtubeVideosUrl, isSample: true },
+  { title: "The little project I kept putting off", cover: "finally starting", className: "vlog-thumb-6", url: youtubeVideosUrl, isSample: true },
+  { title: "A slow weekend reset", cover: "slow weekend", className: "vlog-thumb-7", url: youtubeVideosUrl, isSample: true },
+  { title: "Things I learned this month", cover: "monthly recap", className: "vlog-thumb-8", url: youtubeVideosUrl, isSample: true },
+  { title: "Making my desk work better", cover: "desk refresh", className: "vlog-thumb-9", url: youtubeVideosUrl, isSample: true },
+  { title: "Trying a new creative routine", cover: "new routine", className: "vlog-thumb-10", url: youtubeVideosUrl, isSample: true }
+];
 let activeCategory = "All stories";
 let query = "";
+let activeBanner = 0;
+let bannerTimer = null;
 
 function getSaved() {
   try {
@@ -173,6 +215,37 @@ function setSaved(slug, shouldSave) {
     localStorage.setItem("fieldnotes-saved", JSON.stringify([...saved]));
   } catch (error) {
     console.warn("Could not save this story in local storage.", error);
+  }
+}
+
+function getVotes() {
+  try {
+    const votes = JSON.parse(localStorage.getItem("fieldnotes-votes") || "{}");
+    if (!votes || typeof votes !== "object" || Array.isArray(votes)) return {};
+    return Object.fromEntries(
+      Object.entries(votes).filter(([, vote]) => vote === "like" || vote === "dislike")
+    );
+  } catch (error) {
+    console.warn("Could not read story votes from local storage.", error);
+    return {};
+  }
+}
+
+function getVote(slug) {
+  const votes = getVotes();
+  return Object.prototype.hasOwnProperty.call(votes, slug) ? votes[slug] : null;
+}
+
+function setVote(slug, vote) {
+  const votes = getVotes();
+  if (vote) votes[slug] = vote;
+  else delete votes[slug];
+  try {
+    localStorage.setItem("fieldnotes-votes", JSON.stringify(votes));
+    return true;
+  } catch (error) {
+    console.warn("Could not save this story vote in local storage.", error);
+    return false;
   }
 }
 
@@ -205,7 +278,9 @@ function cardTemplate(story) {
   return `
     <article class="story-card">
       <a class="thumbnail ${story.className}" href="#/post/${encodeURIComponent(story.slug)}" aria-label="Read ${escapeHtml(story.title)}">
-        <div class="thumb-visual"><span>${escapeHtml(story.cover)}</span></div>
+        ${story.thumbnail
+          ? `<img class="story-thumbnail-image" src="${escapeHtml(story.thumbnail)}" alt="" loading="lazy" />`
+          : `<div class="thumb-visual"><span>${escapeHtml(story.cover)}</span></div>`}
         <span class="read-time">${escapeHtml(story.readTime)}</span>
       </a>
       <div class="story-details">
@@ -219,9 +294,134 @@ function cardTemplate(story) {
     </article>`;
 }
 
+function renderTwitchStream() {
+  const hostname = window.location.hostname;
+  let player = `<div class="twitch-preview-fallback">
+    <p>The Twitch player appears here when this site is hosted on a domain.</p>
+    <a href="https://www.twitch.tv/vishwaspofficial" target="_blank" rel="noreferrer">Open the Twitch channel <span aria-hidden="true">↗</span></a>
+  </div>`;
+  if (hostname) {
+    const embedUrl = new URL("https://player.twitch.tv/");
+    embedUrl.searchParams.set("channel", "vishwaspofficial");
+    embedUrl.searchParams.set("parent", hostname);
+    embedUrl.searchParams.set("autoplay", "false");
+    embedUrl.searchParams.set("muted", "true");
+    player = `<iframe
+      class="twitch-player"
+      src="${escapeHtml(embedUrl.href)}"
+      title="Vishwas live on Twitch"
+      loading="lazy"
+      allow="autoplay; fullscreen"
+      referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  }
+  return `
+    <section class="twitch-section" aria-labelledby="twitch-heading">
+      <div class="twitch-section-heading">
+        <div>
+          <p class="eyebrow">On Twitch</p>
+          <h2 id="twitch-heading">The stream, when it’s live.</h2>
+          <p>Twitch shows the current stream title and playback here when the channel is live.</p>
+        </div>
+        <a class="twitch-channel-link" href="https://www.twitch.tv/vishwaspofficial" target="_blank" rel="noreferrer">Visit channel <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="twitch-player-frame">${player}</div>
+    </section>`;
+}
+
+function vlogCardTemplate(vlog) {
+  return `
+    <a class="vlog-card" href="${escapeHtml(vlog.url)}" target="_blank" rel="noreferrer" aria-label="${escapeHtml(vlog.title)} — open on YouTube">
+      <div class="vlog-thumbnail ${vlog.className}">
+        <span class="vlog-cover-text">${escapeHtml(vlog.cover)}</span>
+        ${vlog.isSample ? '<span class="vlog-sample-label">SAMPLE</span>' : ""}
+        <span class="vlog-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 10 6-10 6V6Z" /></svg></span>
+      </div>
+      <span class="vlog-card-title">${escapeHtml(vlog.title)}</span>
+      <span class="vlog-card-meta">${vlog.isSample ? "Sample thumbnail · YouTube channel" : "Featured on YouTube"}</span>
+    </a>`;
+}
+
+function bannerSlideTemplate(banner, index) {
+  return `
+    <article class="banner-slide" aria-hidden="${index !== 0}">
+      <img src="${escapeHtml(banner.image)}" alt="${escapeHtml(banner.alt)}" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} />
+      <div class="banner-shade"></div>
+      <div class="banner-copy">
+        <p class="eyebrow">${escapeHtml(banner.eyebrow || "Field Notes · Vishwas")}</p>
+        <h1>${escapeHtml(banner.title)}</h1>
+        <p>${escapeHtml(banner.caption)}</p>
+        ${banner.ctaLabel && banner.ctaHref ? `<a class="banner-cta" href="${escapeHtml(banner.ctaHref)}">${escapeHtml(banner.ctaLabel)} <span aria-hidden="true">→</span></a>` : ""}
+      </div>
+    </article>`;
+}
+
+function showBanner(index) {
+  const carousel = document.querySelector("#banner-carousel");
+  if (!carousel) return;
+  const slides = carousel.querySelectorAll(".banner-slide");
+  if (!slides.length) {
+    carousel.remove();
+    return;
+  }
+  activeBanner = (index + slides.length) % slides.length;
+  carousel.querySelector("#banner-track").style.transform = `translateX(-${activeBanner * 100}%)`;
+  slides.forEach((slide, slideIndex) => {
+    slide.setAttribute("aria-hidden", String(slideIndex !== activeBanner));
+  });
+  carousel.querySelectorAll("[data-banner-index]").forEach((button, buttonIndex) => {
+    const isActive = buttonIndex === activeBanner;
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-current", isActive ? "true" : "false");
+  });
+  const count = carousel.querySelector("#banner-count");
+  if (count) {
+    count.textContent = `${String(activeBanner + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+  }
+}
+
+function setupBannerCarousel() {
+  if (bannerTimer) clearInterval(bannerTimer);
+  bannerTimer = null;
+  const carousel = document.querySelector("#banner-carousel");
+  if (!carousel) return;
+  const slides = carousel.querySelectorAll(".banner-slide");
+  activeBanner = 0;
+  showBanner(activeBanner);
+  if (slides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  bannerTimer = setInterval(() => {
+    if (!carousel.matches(":hover") && !carousel.contains(document.activeElement)) {
+      showBanner(activeBanner + 1);
+    }
+  }, 6500);
+  carousel.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") showBanner(activeBanner - 1);
+    if (event.key === "ArrowRight") showBanner(activeBanner + 1);
+  });
+  let touchStartX = null;
+  carousel.addEventListener("touchstart", (event) => {
+    touchStartX = event.changedTouches[0].clientX;
+  }, { passive: true });
+  carousel.addEventListener("touchend", (event) => {
+    if (touchStartX === null) return;
+    const distance = event.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(distance) > 45) showBanner(activeBanner + (distance < 0 ? 1 : -1));
+    touchStartX = null;
+  }, { passive: true });
+}
+
+function updateVlogControls() {
+  const track = document.querySelector("#vlog-track");
+  if (!track) return;
+  const previous = document.querySelector('[data-vlog-direction="previous"]');
+  const next = document.querySelector('[data-vlog-direction="next"]');
+  previous.disabled = track.scrollLeft <= 1;
+  next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+}
+
 function renderHome({ savedOnly = false } = {}) {
   const saved = new Set(getSaved());
-  const matching = stories.filter((story) => {
+  const matching = stories.slice(0, 10).filter((story) => {
     const categoryMatches = savedOnly || activeCategory === "All stories" || story.topic === activeCategory;
     const savedMatches = !savedOnly || saved.has(story.slug);
     return categoryMatches && savedMatches && storyMatches(story, query);
@@ -234,13 +434,45 @@ function renderHome({ savedOnly = false } = {}) {
 
   view.innerHTML = `
     <div class="page-wrap">
-      ${savedOnly ? "" : `<section class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow">A little space to think</p>
-          <h1>Curious by nature.<br /><span>Learning as I go.</span></h1>
-          <p class="hero-description">Notes from the things I build, the ideas I collect, and everything I’m still figuring out.</p>
-          <div class="hero-meta"><span class="avatar">V</span><strong>Vishwas</strong><span class="meta-dot">·</span><span>Personal notes &amp; build logs</span></div>
+      ${savedOnly ? "" : `<section class="banner-carousel" id="banner-carousel" aria-label="Featured banners">
+        <div class="banner-viewport">
+          <div class="banner-track" id="banner-track">
+            ${window.fieldNotesBanners.map(bannerSlideTemplate).join("")}
+          </div>
         </div>
+        ${window.fieldNotesBanners.length > 1 ? `<div class="banner-controls">
+          <div class="banner-pagination" aria-label="Choose a banner">
+            ${window.fieldNotesBanners.map((banner, index) => `<button class="banner-dot${index === 0 ? " active" : ""}" type="button" data-banner-index="${index}" aria-label="Show banner ${index + 1}" aria-current="${index === 0 ? "true" : "false"}"></button>`).join("")}
+          </div>
+          <span class="banner-count" id="banner-count"></span>
+          <button class="banner-arrow" type="button" data-banner-direction="previous" aria-label="Previous banner">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+          </button>
+          <button class="banner-arrow" type="button" data-banner-direction="next" aria-label="Next banner">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+        </div>` : ""}
+      </section>
+      ${renderTwitchStream()}
+      <section class="vlog-section" aria-labelledby="vlog-heading">
+        <div class="vlog-section-header">
+          <div>
+            <p class="eyebrow">From my YouTube channel</p>
+            <h2 id="vlog-heading">Recent vlogs</h2>
+          </div>
+          <div class="vlog-controls" aria-label="Vlog carousel controls">
+            <button class="vlog-arrow" type="button" data-vlog-direction="previous" aria-label="Previous vlogs" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <button class="vlog-arrow" type="button" data-vlog-direction="next" aria-label="Next vlogs">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="vlog-track" id="vlog-track" tabindex="0" aria-label="Recent vlog thumbnails">
+          ${recentVlogs.slice(0, 10).map(vlogCardTemplate).join("")}
+        </div>
+        <p class="vlog-note">Sample thumbnails for preview — add your published video titles and links in <code>app.js</code>.</p>
       </section>
       <div class="category-row" aria-label="Filter stories by topic">
         ${categories.map((category) => `<button class="category-chip${activeCategory === category ? " active" : ""}" type="button" data-category="${escapeHtml(category)}" aria-pressed="${activeCategory === category}">${escapeHtml(category)}</button>`).join("")}
@@ -254,6 +486,12 @@ function renderHome({ savedOnly = false } = {}) {
       </div>
     </div>`;
   setActiveNav(savedOnly ? "saved" : "home");
+  setupBannerCarousel();
+  const vlogTrack = document.querySelector("#vlog-track");
+  if (vlogTrack) {
+    vlogTrack.addEventListener("scroll", updateVlogControls, { passive: true });
+    updateVlogControls();
+  }
 }
 
 function renderArticle(slug) {
@@ -264,10 +502,12 @@ function renderArticle(slug) {
     return;
   }
   const isSaved = getSaved().includes(story.slug);
+  const vote = getVote(story.slug);
   view.innerHTML = `
     <article class="article-wrap">
       <a class="back-link" href="#/home">${icon("back")} All stories</a>
       <header class="article-hero ${story.className}">
+        ${story.thumbnail ? `<img class="article-cover" src="${escapeHtml(story.thumbnail)}" alt="" />` : ""}
         <div class="hero-copy">
           <p class="eyebrow">${escapeHtml(story.topic)} <span class="meta-dot">·</span> ${escapeHtml(story.readTime)}</p>
           <h1>${escapeHtml(story.title)}</h1>
@@ -278,6 +518,15 @@ function renderArticle(slug) {
       <div class="article-actions">
         <button class="article-action${isSaved ? " saved" : ""}" type="button" data-save="${escapeHtml(story.slug)}" aria-pressed="${isSaved}">${icon("bookmark")} ${isSaved ? "Saved" : "Save story"}</button>
         <button class="article-action" type="button" data-share="${escapeHtml(story.slug)}">${icon("share")} Share</button>
+      </div>
+      <div class="article-voting" aria-label="Story feedback">
+        <button class="article-action vote-action vote-like" type="button" data-vote="like" data-story="${escapeHtml(story.slug)}" aria-pressed="${vote === "like"}">
+          Like <span class="vote-count">${vote === "like" ? "1" : "0"}</span>
+        </button>
+        <button class="article-action vote-action vote-dislike" type="button" data-vote="dislike" data-story="${escapeHtml(story.slug)}" aria-pressed="${vote === "dislike"}">
+          Dislike <span class="vote-count">${vote === "dislike" ? "1" : "0"}</span>
+        </button>
+        <p class="article-voting-note" id="vote-status" aria-live="polite">Your vote and counts are saved in this browser only; they aren’t shared with other readers.</p>
       </div>
       <div class="article-body">
         ${story.paragraphs.map((paragraph, index) => {
@@ -293,6 +542,60 @@ function renderArticle(slug) {
       </div>
     </article>`;
   setActiveNav("");
+}
+
+function renderHire() {
+  view.innerHTML = `
+    <div class="hire-wrap">
+      <section class="hire-banner">
+        <div class="hire-banner-copy">
+          <p class="eyebrow">Work with me</p>
+          <h1>Let’s build<br /><span>something good.</span></h1>
+          <p>I’m open to thoughtful projects, collaborations, and useful ideas. If you’re looking for help with a website, frontend work, or sharing a project through clear writing, let’s start a conversation.</p>
+          <div class="hire-actions">
+            <a class="hire-primary" href="#/socials">Get in touch <span aria-hidden="true">→</span></a>
+            <a class="hire-secondary" href="https://github.com/vishwaspofficial" target="_blank" rel="noreferrer">View my GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="hire-banner-note">
+          <span class="hire-note-mark" aria-hidden="true">V.</span>
+          <p>Have an idea in mind?</p>
+          <span>Tell me what you’re making, what you need, and where you’d like to take it.</span>
+        </div>
+      </section>
+      <section class="hire-services" aria-labelledby="hire-services-heading">
+        <div class="hire-section-heading">
+          <p class="eyebrow">Ways we could work together</p>
+          <h2 id="hire-services-heading">Projects I’d love to help with</h2>
+        </div>
+        <div class="hire-service-grid">
+          <article class="hire-service-card">
+            <span class="hire-service-number">01</span>
+            <h3>Websites &amp; blogs</h3>
+            <p>A clear, welcoming home for your work, stories, portfolio, or community.</p>
+          </article>
+          <article class="hire-service-card">
+            <span class="hire-service-number">02</span>
+            <h3>Frontend experiences</h3>
+            <p>Responsive pages with thoughtful interactions and a polished feel.</p>
+          </article>
+          <article class="hire-service-card">
+            <span class="hire-service-number">03</span>
+            <h3>Writing &amp; ideas</h3>
+            <p>Shape project notes and technical ideas into useful, readable content.</p>
+          </article>
+        </div>
+      </section>
+      <section class="hire-brief">
+        <div>
+          <p class="eyebrow">A good first message</p>
+          <h2>Tell me a little about it.</h2>
+        </div>
+        <p>Share what you’re building, the kind of help you need, and your timeline. I’ll get back to you through the social channel you choose.</p>
+        <a href="#/socials" aria-label="Choose a social channel to contact Vishwas">Choose a way to connect <span aria-hidden="true">→</span></a>
+      </section>
+    </div>`;
+  setActiveNav("hire");
 }
 
 function renderSupport() {
@@ -333,6 +636,49 @@ function renderSupport() {
   setActiveNav("support");
 }
 
+function socialIcon(key) {
+  const icons = {
+    github: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0 0 19 5.2a4.8 4.8 0 0 0-.1-3.5s-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C5.3 1.3 4.1 1.7 4.1 1.7A4.8 4.8 0 0 0 4 5.2a5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.2 6.4 6.2 6.7a3.4 3.4 0 0 0-.9 2.6V22" /></svg>',
+    instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg>',
+    youtube: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 7.2a2.8 2.8 0 0 0-2-2C17.3 4.7 12 4.7 12 4.7s-5.3 0-7 .5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2.5 12 29 29 0 0 0 3 16.8a2.8 2.8 0 0 0 2 2c1.7.5 7 .5 7 .5s5.3 0 7-.5a2.8 2.8 0 0 0 2-2 29 29 0 0 0 .5-4.8 29 29 0 0 0-.5-4.8Z" /><path d="m10 15 5-3-5-3v6Z" /></svg>',
+    twitch: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h18v12l-5 5h-4l-3 3v-3H5V6l-1  -3Z" /><path d="M9 8v5m6-5v5" /></svg>',
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20" /></svg>',
+    threads: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-5.1 0-8.4-3.6-8.4-9s3.3-9 8.4-9 8.4 3.5 8.4 8.6c0 4.4-2.1 7.2-5.5 7.2-2.2 0-3.5-1.1-3.5-2.8 0-1.8 1.5-2.8 3.5-2.8 1.8 0 3.8.8 5.4 2" /><path d="M7.5 9.5c2.6-1.4 7.8-1.3 9.6.8" /></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v10M5 5v.01M10 19v-6a4 4 0 0 1 8 0v6m-8 0V9" /></svg>',
+    discord: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6.5a14 14 0 0 1 10 0l2 11a14 14 0 0 1-4 2l-1-1.5m-4 0L9 19.5a14 14 0 0 1-4-2l2-11Z" /><path d="M9 13h.01M15 13h.01" /></svg>'
+  };
+  return icons[key];
+}
+
+function renderSocials() {
+  view.innerHTML = `
+    <div class="socials-wrap">
+      <section class="socials-banner">
+        <p class="eyebrow">Around the internet</p>
+        <h1>Come say <span>hello.</span></h1>
+        <p>Find me, follow along, or drop a message. Here are all the places I post, build, and hang out online.</p>
+      </section>
+      <div class="socials-heading">
+        <h2>Find me online</h2>
+        <p>Choose your favorite corner of the internet.</p>
+      </div>
+      <div class="social-grid">
+        ${socialProfiles.map((profile) => `
+          <article class="social-card social-card--${profile.key}">
+            <div class="social-card-top">
+              <span class="social-icon">${socialIcon(profile.key)}</span>
+              <div><h3>${escapeHtml(profile.name)}</h3><p>${escapeHtml(profile.handle)}</p></div>
+            </div>
+            ${profile.url
+              ? `<a class="social-visit" href="${escapeHtml(profile.url)}" target="_blank" rel="noreferrer">Visit ${escapeHtml(profile.name)} <span aria-hidden="true">↗</span></a>`
+              : `<button class="social-visit social-copy" type="button" data-copy="${escapeHtml(profile.handle)}">Copy username</button>`}
+          </article>`).join("")}
+      </div>
+      <p class="social-copy-status" id="social-copy-status" role="status" aria-live="polite"></p>
+    </div>`;
+  setActiveNav("socials");
+}
+
 function setActiveNav(active) {
   document.querySelectorAll(".nav-link").forEach((link) => {
     const isActive = link.dataset.nav === active;
@@ -343,8 +689,12 @@ function setActiveNav(active) {
 }
 
 function renderRoute() {
+  if (bannerTimer) clearInterval(bannerTimer);
+  bannerTimer = null;
   const [route, slug] = decodeURIComponent(location.hash.slice(2)).split("/");
   if (route === "post" && slug) renderArticle(slug);
+  else if (route === "hire") renderHire();
+  else if (route === "socials") renderSocials();
   else if (route === "support") renderSupport();
   else if (route === "saved") renderHome({ savedOnly: true });
   else renderHome();
@@ -352,10 +702,49 @@ function renderRoute() {
 }
 
 document.addEventListener("click", async (event) => {
+  const bannerControl = event.target.closest("[data-banner-direction]");
+  if (bannerControl) {
+    showBanner(activeBanner + (bannerControl.dataset.bannerDirection === "next" ? 1 : -1));
+    return;
+  }
+
+  const bannerDot = event.target.closest("[data-banner-index]");
+  if (bannerDot) {
+    showBanner(Number(bannerDot.dataset.bannerIndex));
+    return;
+  }
+
+  const vlogControl = event.target.closest("[data-vlog-direction]");
+  if (vlogControl) {
+    const track = document.querySelector("#vlog-track");
+    if (track) {
+      track.scrollBy({
+        left: track.clientWidth * (vlogControl.dataset.vlogDirection === "next" ? 0.8 : -0.8),
+        behavior: "smooth"
+      });
+    }
+    return;
+  }
+
   const categoryButton = event.target.closest("[data-category]");
   if (categoryButton) {
     activeCategory = categoryButton.dataset.category;
     renderHome();
+    return;
+  }
+
+  const voteButton = event.target.closest("[data-vote]");
+  if (voteButton) {
+    const vote = voteButton.dataset.vote;
+    const slug = voteButton.dataset.story;
+    if ((vote !== "like" && vote !== "dislike") || !stories.some((story) => story.slug === slug)) return;
+    const nextVote = getVote(slug) === vote ? null : vote;
+    if (setVote(slug, nextVote)) {
+      renderArticle(slug);
+    } else {
+      const status = document.querySelector("#vote-status");
+      if (status) status.textContent = "This browser couldn’t save your vote. Check that local storage is available and try again.";
+    }
     return;
   }
 
@@ -387,6 +776,23 @@ document.addEventListener("click", async (event) => {
       }
     } else {
       shareButton.textContent = "Copy unavailable";
+    }
+  }
+
+  const copyButton = event.target.closest("[data-copy]");
+  if (copyButton) {
+    const handle = copyButton.dataset.copy;
+    const status = document.querySelector("#social-copy-status");
+    if (!navigator.clipboard?.writeText) {
+      status.textContent = `Clipboard access isn’t available. Discord username: ${handle}`;
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(handle);
+      status.textContent = "Discord username copied.";
+    } catch (error) {
+      console.warn("Could not copy the Discord username.", error);
+      status.textContent = `Could not copy. Discord username: ${handle}`;
     }
   }
 });
