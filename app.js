@@ -100,8 +100,334 @@ function escapeHtml(value) {
 }
 
 function storyMatches(story, search) {
-  const haystack = `${story.title} ${story.topic} ${story.excerpt} ${story.paragraphs.join(" ")}`.toLowerCase();
+  const paragraphs = Array.isArray(story.paragraphs) ? story.paragraphs.join(" ") : "";
+  const blocks = Array.isArray(story.blocks)
+    ? story.blocks
+      .flatMap((block) => [block?.text, block?.title, block?.alt, block?.caption, block?.code])
+      .filter((value) => typeof value === "string")
+      .join(" ")
+    : "";
+  const haystack = `${story.title} ${story.topic} ${story.excerpt} ${paragraphs} ${blocks}`.toLowerCase();
   return haystack.includes(search.toLowerCase());
+}
+
+function blogAssetPath(source, extensions) {
+  const prefix = "./assets/blog-media/";
+  if (typeof source !== "string" || !source.startsWith(prefix)) return null;
+
+  const filename = source.slice(prefix.length);
+  if (
+    !/^[A-Za-z0-9._/-]+$/.test(filename) ||
+    filename.split("/").some((part) => !part || part === "." || part === "..")
+  ) {
+    return null;
+  }
+
+  const extension = filename.slice(filename.lastIndexOf(".")).toLowerCase();
+  return extensions.includes(extension) ? source : null;
+}
+
+function blogMediaError(message) {
+  return `<p class="blog-content-error" role="alert">${escapeHtml(message)}</p>`;
+}
+
+function figureCaption(caption) {
+  return typeof caption === "string" && caption.trim()
+    ? `<figcaption>${escapeHtml(caption.trim())}</figcaption>`
+    : "";
+}
+
+function wrapDiagramLabel(label, maxCharacters = 24) {
+  const words = label.trim().split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+
+  for (const word of words) {
+    let remaining = word;
+    while (remaining.length > maxCharacters) {
+      if (line) {
+        lines.push(line);
+        line = "";
+      }
+      lines.push(remaining.slice(0, maxCharacters));
+      remaining = remaining.slice(maxCharacters);
+    }
+
+    if (line && `${line} ${remaining}`.length > maxCharacters) {
+      lines.push(line);
+      line = remaining;
+    } else {
+      line = line ? `${line} ${remaining}` : remaining;
+    }
+  }
+
+  if (line) lines.push(line);
+  return lines.length ? lines : [""];
+}
+
+function buildMermaidFlowchart(source, diagramIndex, accessibleTitle) {
+  if (typeof source !== "string" || source.length > 8000) {
+    return { error: "Mermaid source must be text no longer than 8,000 characters." };
+  }
+
+  const lines = source
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("%%"));
+  const header = lines[0]?.match(/^(?:flowchart|graph)\s+(TD|TB|BT|LR|RL)$/i);
+  if (!header) {
+    return { error: "Start with flowchart TD, flowchart LR, or another supported direction." };
+  }
+
+  const direction = header[1].toUpperCase();
+  const nodes = new Map();
+  const edges = [];
+
+  function addNode(token) {
+    const match = token.match(
+      /^([A-Za-z][A-Za-z0-9_-]{0,31})(?:\[([^\]\r\n]{1,120})\]|\{([^}\r\n]{1,120})\}|\(([^)\r\n]{1,120})\))?$/
+    );
+    if (!match) return { error: `Unsupported node syntax: ${token}` };
+
+    const [, id, boxLabel, decisionLabel, roundedLabel] = match;
+    const label = boxLabel ?? decisionLabel ?? roundedLabel;
+    const shape = decisionLabel ? "decision" : roundedLabel ? "rounded" : "box";
+    if (!nodes.has(id)) nodes.set(id, { id, label: label || id, shape });
+    else if (label) nodes.set(id, { id, label, shape });
+    return { id };
+  }
+
+  for (const [lineIndex, rawLine] of lines.slice(1).entries()) {
+    const line = rawLine.replace(/;$/, "").trim();
+    const arrow = line.match(/-->|-\.->|==>/);
+
+    if (!arrow) {
+      const node = addNode(line);
+      if (node.error) return { error: `Line ${lineIndex + 2}: ${node.error}` };
+      continue;
+    }
+
+    if (line.slice(arrow.index + arrow[0].length).match(/-->|-\.->|==>/)) {
+      return { error: `Line ${lineIndex + 2}: use one connection per line.` };
+    }
+
+    const from = addNode(line.slice(0, arrow.index).trim());
+    let rightSide = line.slice(arrow.index + arrow[0].length).trim();
+    let label = "";
+    const edgeLabel = rightSide.match(/^\|([^|]{1,80})\|\s*(.+)$/);
+    if (edgeLabel) {
+      label = edgeLabel[1].trim();
+      rightSide = edgeLabel[2].trim();
+    }
+    const to = addNode(rightSide);
+
+    if (from.error || to.error) {
+      return { error: `Line ${lineIndex + 2}: ${from.error || to.error}` };
+    }
+    edges.push({ from: from.id, to: to.id, label, style: arrow[0] });
+  }
+
+  if (!nodes.size) return { error: "Add at least one node to the flowchart." };
+  if (nodes.size > 40 || edges.length > 60) {
+    return { error: "This flowchart is too large; keep it to 40 nodes and 60 connections." };
+  }
+
+  const outgoing = new Map([...nodes.keys()].map((id) => [id, []]));
+  for (const edge of edges) {
+    outgoing.get(edge.from).push(edge.to);
+  }
+
+  const levels = new Map();
+  function assignLevels(startIds, startLevel = 0) {
+    const queue = [];
+    for (const id of startIds) {
+      if (!levels.has(id)) {
+        levels.set(id, startLevel);
+        queue.push(id);
+      }
+    }
+
+    let queueIndex = 0;
+    while (queueIndex < queue.length) {
+      const id = queue[queueIndex++];
+      for (const next of outgoing.get(id)) {
+        if (!levels.has(next)) {
+          levels.set(next, levels.get(id) + 1);
+          queue.push(next);
+        }
+      }
+    }
+  }
+
+  const incoming = new Set(edges.map((edge) => edge.to));
+  assignLevels([...nodes.keys()].filter((id) => !incoming.has(id)));
+  for (const id of nodes.keys()) {
+    if (!levels.has(id)) assignLevels([id]);
+  }
+
+  const vertical = direction === "TD" || direction === "TB" || direction === "BT";
+  const reverse = direction === "BT" || direction === "RL";
+  const maxLevel = Math.max(...levels.values());
+  const layers = Array.from({ length: maxLevel + 1 }, () => []);
+  for (const node of nodes.values()) {
+    const visualLevel = reverse ? maxLevel - levels.get(node.id) : levels.get(node.id);
+    node.lines = wrapDiagramLabel(node.label);
+    node.width = 220;
+    node.height = Math.max(62, node.lines.length * 20 + 26);
+    layers[visualLevel].push(node);
+  }
+
+  const margin = 32;
+  const nodeGap = 54;
+  const layerGap = 82;
+  let width;
+  let height;
+
+  if (vertical) {
+    const layerWidths = layers.map((layer) => layer.length * 220 + Math.max(0, layer.length - 1) * nodeGap);
+    const contentWidth = Math.max(...layerWidths);
+    width = contentWidth + margin * 2;
+    let y = margin;
+    for (const layer of layers) {
+      const layerHeight = Math.max(...layer.map((node) => node.height));
+      const layerWidth = layer.length * 220 + Math.max(0, layer.length - 1) * nodeGap;
+      let x = margin + (contentWidth - layerWidth) / 2;
+      for (const node of layer) {
+        node.x = x;
+        node.y = y + (layerHeight - node.height) / 2;
+        x += node.width + nodeGap;
+      }
+      y += layerHeight + layerGap;
+    }
+    height = y - layerGap + margin;
+  } else {
+    const layerHeights = layers.map((layer) =>
+      layer.reduce((total, node) => total + node.height, 0) + Math.max(0, layer.length - 1) * nodeGap
+    );
+    const contentHeight = Math.max(...layerHeights);
+    width = layers.length * 220 + Math.max(0, layers.length - 1) * layerGap + margin * 2;
+    height = contentHeight + margin * 2;
+    let x = margin;
+    for (const layer of layers) {
+      const layerHeight = layer.reduce((total, node) => total + node.height, 0) + Math.max(0, layer.length - 1) * nodeGap;
+      let y = margin + (contentHeight - layerHeight) / 2;
+      for (const node of layer) {
+        node.x = x;
+        node.y = y;
+        y += node.height + nodeGap;
+      }
+      x += 220 + layerGap;
+    }
+  }
+
+  const nodePositions = new Map([...nodes.values()].map((node) => [node.id, node]));
+  const markerId = `blog-diagram-arrow-${diagramIndex}`;
+  const edgeMarkup = edges.map((edge) => {
+    const from = nodePositions.get(edge.from);
+    const to = nodePositions.get(edge.to);
+    let x1;
+    let y1;
+    let x2;
+    let y2;
+    if (vertical) {
+      x1 = from.x + from.width / 2;
+      x2 = to.x + to.width / 2;
+      y1 = reverse ? from.y : from.y + from.height;
+      y2 = reverse ? to.y + to.height : to.y;
+    } else {
+      y1 = from.y + from.height / 2;
+      y2 = to.y + to.height / 2;
+      x1 = reverse ? from.x : from.x + from.width;
+      x2 = reverse ? to.x + to.width : to.x;
+    }
+    const edgeClass = edge.style === "-.->" ? " dashed" : edge.style === "==>" ? " strong" : "";
+    const labelMarkup = edge.label
+      ? `<text class="blog-diagram-edge-label" x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 7}" text-anchor="middle">${escapeHtml(edge.label)}</text>`
+      : "";
+    return `<g><line class="blog-diagram-edge${edgeClass}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#${markerId})" />${labelMarkup}</g>`;
+  }).join("");
+
+  const nodeMarkup = [...nodes.values()].map((node) => {
+    const shape = node.shape === "decision"
+      ? `<polygon points="${node.x + node.width / 2},${node.y} ${node.x + node.width},${node.y + node.height / 2} ${node.x + node.width / 2},${node.y + node.height} ${node.x},${node.y + node.height / 2}" />`
+      : `<rect x="${node.x}" y="${node.y}" width="${node.width}" height="${node.height}" rx="${node.shape === "rounded" ? node.height / 2 : 10}" />`;
+    const centerX = node.x + node.width / 2;
+    const firstLineY = node.y + node.height / 2 - ((node.lines.length - 1) * 20) / 2 + 5;
+    const labelMarkup = node.lines.map((line, index) =>
+      `<tspan x="${centerX}" y="${firstLineY + index * 20}">${escapeHtml(line)}</tspan>`
+    ).join("");
+    return `<g class="blog-diagram-node">${shape}<text text-anchor="middle">${labelMarkup}</text></g>`;
+  }).join("");
+
+  const title = accessibleTitle || "Mermaid flowchart";
+  return {
+    svg: `<svg class="blog-diagram-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(title)}"><title>${escapeHtml(title)}</title><defs><marker id="${markerId}" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" viewBox="0 0 10 8"><path d="M0 0 10 4 0 8Z" /></marker></defs>${edgeMarkup}${nodeMarkup}</svg>`
+  };
+}
+
+function renderBlogBlock(block, index) {
+  if (!block || typeof block !== "object" || typeof block.type !== "string") {
+    return blogMediaError("Invalid blog content block.");
+  }
+
+  const caption = figureCaption(block.caption);
+  if (block.type === "paragraph" || block.type === "quote") {
+    if (typeof block.text !== "string") return blogMediaError("Text blocks need a text value.");
+    const tag = block.type === "quote" ? "blockquote" : "p";
+    return `<${tag}>${escapeHtml(block.text)}</${tag}>`;
+  }
+
+  if (block.type === "image" || block.type === "diagram") {
+    const extensions = block.type === "diagram"
+      ? [".svg", ".png", ".webp"]
+      : [".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".svg"];
+    const src = blogAssetPath(block.src, extensions);
+    if (!src) return blogMediaError(`${block.type === "diagram" ? "Diagram" : "Image"} files must be supported files inside ./assets/blog-media/.`);
+    if (typeof block.alt !== "string" || !block.alt.trim()) {
+      return blogMediaError(`${block.type === "diagram" ? "Diagram" : "Image"} blocks need descriptive alt text.`);
+    }
+    return `<figure class="blog-media-figure"><img class="blog-media-image${block.type === "diagram" ? " blog-diagram-image" : ""}" src="${escapeHtml(src)}" alt="${escapeHtml(block.alt)}" loading="lazy" />${caption}</figure>`;
+  }
+
+  if (block.type === "youtube") {
+    if (typeof block.videoId !== "string" || !/^[A-Za-z0-9_-]{11}$/.test(block.videoId)) {
+      return blogMediaError("YouTube blocks need an 11-character video ID.");
+    }
+    const title = typeof block.title === "string" && block.title.trim() ? block.title.trim() : "YouTube video";
+    return `<figure class="blog-media-figure"><div class="blog-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${block.videoId}" title="${escapeHtml(title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>${caption}</figure>`;
+  }
+
+  if (block.type === "video") {
+    const src = blogAssetPath(block.src, [".mp4"]);
+    if (!src) return blogMediaError("Uploaded videos must be MP4 files inside ./assets/blog-media/.");
+    return `<figure class="blog-media-figure"><video class="blog-local-video" controls preload="metadata" playsinline><source src="${escapeHtml(src)}" type="video/mp4">Your browser does not support HTML video.</video>${caption}</figure>`;
+  }
+
+  if (block.type === "mermaid") {
+    const result = buildMermaidFlowchart(block.code, index, block.caption || "Mermaid flowchart");
+    const source = typeof block.code === "string" ? block.code : "";
+    const sourceDetails = `<details class="blog-diagram-source"><summary>Diagram source</summary><pre>${escapeHtml(source)}</pre></details>`;
+    if (result.error) {
+      return `<figure class="blog-media-figure"><p class="blog-content-error" role="alert">${escapeHtml(result.error)}</p>${sourceDetails}${caption}</figure>`;
+    }
+    return `<figure class="blog-media-figure">${result.svg}${caption}${sourceDetails}</figure>`;
+  }
+
+  return blogMediaError(`Unsupported blog content type: ${block.type}`);
+}
+
+function renderStoryBody(story) {
+  if (Array.isArray(story.blocks)) {
+    return story.blocks.map(renderBlogBlock).join("");
+  }
+
+  const paragraphs = Array.isArray(story.paragraphs) ? story.paragraphs : [];
+  return paragraphs.map((paragraph, index) => {
+    if (index === 2 && paragraphs.length > 3) {
+      return `<blockquote>${escapeHtml(paragraph)}</blockquote>`;
+    }
+    return `<p>${escapeHtml(paragraph)}</p>`;
+  }).join("");
 }
 
 function icon(name) {
@@ -413,12 +739,7 @@ function renderArticle(slug) {
         <p class="article-voting-note" id="vote-status" aria-live="polite">Your vote and counts are saved in this browser only; they aren’t shared with other readers.</p>
       </div>
       <div class="article-body">
-        ${story.paragraphs.map((paragraph, index) => {
-          if (index === 2 && story.paragraphs.length > 3) {
-            return `<blockquote>${escapeHtml(paragraph)}</blockquote>`;
-          }
-          return `<p>${escapeHtml(paragraph)}</p>`;
-        }).join("")}
+        ${renderStoryBody(story)}
         <div class="article-end">
           <p>Thanks for spending a little time here.</p>
           <a href="#/support">If you enjoyed this, you can support the blog →</a>

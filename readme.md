@@ -15,7 +15,7 @@ Open `blogs/posts.js` and add a story object to the `window.fieldNotesStories` a
 - `className`: choose one of `thumb-1` through `thumb-9` for the cover colours
 - `cover`: short text shown on the cover
 - `thumbnail` (optional): image path for the card thumbnail and article cover
-- `paragraphs`: an array of story paragraphs
+- `paragraphs`: an array of story paragraphs, or use `blocks` for a post with mixed text and media
 
 The “Write a story” button opens this repository’s `blogs/posts.js` editor on GitHub. On mobile, open the sidebar to find the button. Commit your changes to publish them. Sample stories are included to preview the layout.
 
@@ -26,6 +26,72 @@ thumbnail: "./assets/blog-thumbnails/my-cover.jpg",
 ```
 
 The image is used on both the home-page card and article cover. Leave out `thumbnail` to use the generated colour cover instead. A sample image is included in `assets/blog-thumbnails/`.
+
+## Add pictures, videos, and diagrams inside a story
+
+For in-article media, add a `blocks` array to the story. Blocks appear in the same order as the array. Existing stories using `paragraphs` continue to work; when a story has `blocks`, those blocks are used for its article body.
+
+Upload pictures, MP4 videos, and SVG/PNG diagrams to `assets/blog-media/`. If the folder does not exist yet, create it while uploading your first file. Use simple filenames without spaces. Example:
+
+```js
+{
+  slug: "building-a-small-robot",
+  title: "Building a small robot",
+  topic: "Build logs",
+  date: "Dec 7, 2026",
+  readTime: "5 min read",
+  className: "thumb-1",
+  cover: "first prototype",
+  excerpt: "What I learned while building and testing a small robot.",
+  blocks: [
+    { type: "paragraph", text: "Start with a short introduction to the project." },
+    {
+      type: "image",
+      src: "./assets/blog-media/robot-prototype.webp",
+      alt: "The robot prototype on a workbench",
+      caption: "The first version, before the wiring was tidied up."
+    },
+    {
+      type: "youtube",
+      videoId: "YOUR_VIDEO_ID",
+      title: "Robot test run",
+      caption: "Replace YOUR_VIDEO_ID with the 11-character ID from your YouTube link."
+    },
+    {
+      type: "video",
+      src: "./assets/blog-media/robot-test.mp4",
+      caption: "A short, self-hosted test clip."
+    },
+    {
+      type: "diagram",
+      src: "./assets/blog-media/control-system.svg",
+      alt: "Diagram showing the sensor, controller, and motor connections",
+      caption: "The basic control-system layout."
+    },
+    {
+      type: "mermaid",
+      caption: "A simple test-and-revise workflow.",
+      code: `flowchart TD
+  Start[Start] --> Test{Does it work?}
+  Test -->|Yes| Publish[Record the result]
+  Test -->|No| Revise[Make a change]
+  Revise --> Record[Record what changed]`
+    },
+    { type: "paragraph", text: "Finish with what you learned or what you plan to try next." }
+  ]
+},
+```
+
+Supported block types:
+
+- `paragraph` and `quote`: use `text` for plain text. HTML and Markdown are not rendered.
+- `image`: use a local JPG, PNG, WebP, GIF, AVIF, or SVG in `assets/blog-media/`, plus descriptive `alt` text.
+- `youtube`: use the video ID from a YouTube URL, not the full URL. The video is embedded from YouTube’s privacy-enhanced domain. If your host sets a restrictive CSP, its `frame-src` must allow `https://www.youtube-nocookie.com`.
+- `video`: upload an MP4 to `assets/blog-media/`. MP4 files use your hosting storage and bandwidth, so use YouTube for larger videos.
+- `diagram`: upload an SVG, PNG, or WebP diagram and provide descriptive `alt` text.
+- `mermaid`: write a Mermaid-style flowchart in `code`. The built-in renderer supports `flowchart TD`, `TB`, `BT`, `LR`, or `RL`; node labels in `[boxes]`, `{decisions}`, or `(rounded boxes)`; and one `-->`, `-.->`, or `==>` connection per line. Optional edge labels use `-->|label|`. Keep diagrams to 40 nodes and 60 connections. It does not support every Mermaid feature, such as subgraphs or styling directives.
+
+Keep the post fields and media paths accurate; an invalid block shows an error in the article instead of rendering unsafe HTML. The Mermaid renderer is built into the site and does not use `eval` or an external rendering script.
 
 ## Showcase projects
 
@@ -67,7 +133,8 @@ Add your QR image to the repository and keep the preview-placeholder disclaimer 
 
 - Responsive YouTube-inspired header, sidebar, category chips, and story cards
 - Home page shows up to 10 blog posts and has a carousel with up to 10 vlog thumbnails; update `window.fieldNotesStories` in `blogs/posts.js` and `recentVlogs` in `app.js`
-- Optional blog thumbnails can be uploaded to `assets/blog-thumbnails/`; recent projects appear above the Twitch player, which shows stream details when live
+- Optional blog thumbnails can be uploaded to `assets/blog-thumbnails/`; articles support in-post images, YouTube embeds, MP4 videos, uploaded diagrams, and Mermaid-style flowcharts
+- Recent projects appear above the Twitch player, which shows stream details when live
 - For real vlog entries, update the video URL, title, thumbnail label, and `className` in `recentVlogs`, then set `isSample` to `false`
 - Hire page is linked from the top bar and sidebar; update its service descriptions and contact links in `renderHire()` in `app.js`
 - Projects and Useful links pages are linked from the sidebar; Projects is also linked from Hire Me, and mobile visitors can open “Write a story” from the sidebar
