@@ -1,166 +1,5 @@
-const stories = [
-  {
-    slug: "small-steps-big-projects",
-    title: "Small steps, surprisingly big projects",
-    topic: "Build logs",
-    date: "Dec 5, 2026",
-    readTime: "4 min read",
-    className: "thumb-1",
-    cover: "start small",
-    thumbnail: "./assets/blog-thumbnails/sample-cover.svg",
-    excerpt: "A reminder that the best way to start a big idea is to make the first version almost laughably small.",
-    paragraphs: [
-      "Big projects have a way of becoming intimidating before they even begin. We picture the finished thing, every feature polished and every edge case handled, and then wonder why opening a blank file feels so hard.",
-      "Lately I’ve been trying a different approach: make the first step so small that it feels impossible to say no. Not “build a blog,” but “make one card render.” Not “learn a framework,” but “make one button do something useful.”",
-      "Small steps aren’t a compromise on ambition. They’re how you get close enough to an idea to find out what it really needs.",
-      "The first version can be a little awkward. That’s not a problem to solve before starting; it’s what starting looks like."
-    ]
-  },
-  {
-    slug: "my-desk-setup-on-a-budget",
-    title: "A calm desk setup without the big budget",
-    topic: "Everyday",
-    date: "Nov 28, 2026",
-    readTime: "5 min read",
-    className: "thumb-2",
-    cover: "make space",
-    excerpt: "A few thoughtful changes made my everyday workspace feel better without turning it into a shopping project.",
-    paragraphs: [
-      "I used to think a better workspace meant buying more things. A new light, a different stand, another organiser. Somehow my desk kept getting fuller while feeling no easier to work at.",
-      "The change that helped most cost nothing: I cleared the things I wasn’t using every day. Then I moved the lamp so the light came from the side, and gave the notebook a permanent spot next to the keyboard.",
-      "A comfortable setup is less about having the perfect gear and more about making the useful things easy to reach. Start with what’s already around you.",
-      "If a workspace feels distracting, try removing one thing before adding another."
-    ]
-  },
-  {
-    slug: "learning-to-build-in-public",
-    title: "Learning out loud: the good, the messy, the useful",
-    topic: "Ideas",
-    date: "Nov 21, 2026",
-    readTime: "6 min read",
-    className: "thumb-3",
-    cover: "learn openly",
-    excerpt: "Writing down what I’m learning has become one of the most practical tools in my toolkit.",
-    paragraphs: [
-      "There’s a strange pressure to only share work when it’s finished. The trouble is that the finished version hides all the interesting decisions, wrong turns, and tiny discoveries that made it possible.",
-      "Keeping notes as I go has helped me notice patterns. When I explain a problem in plain words, I often spot the part I was avoiding. And when I come back weeks later, the notes save me from repeating the same investigation.",
-      "Sharing those notes is a small next step. It doesn’t have to be a grand tutorial. A useful observation, a question, or a short build log is already enough to help someone else feel less stuck.",
-      "I’m learning to treat unfinished thoughts as material, not as something to hide."
-    ]
-  },
-  {
-    slug: "a-little-corner-of-the-web",
-    title: "Making a little corner of the web feel like mine",
-    topic: "Build logs",
-    date: "Nov 14, 2026",
-    readTime: "4 min read",
-    className: "thumb-4",
-    cover: "own your space",
-    excerpt: "Why I wanted a simple home for things I make, things I learn, and the ideas that don’t fit anywhere else.",
-    paragraphs: [
-      "Most of the things I make end up scattered: a note in one app, a link in another, a project tucked away in a repository. I wanted one small place that could connect them.",
-      "This site is that place. It doesn’t need to be a platform or a personal brand machine. It can just be a shelf for useful notes, experiments, and the occasional thought I want to remember.",
-      "A personal website is also a nice excuse to practice the basics: choosing what matters, making a page feel clear, and keeping the technology simple enough that it stays fun.",
-      "I’m going to let this space grow at its own pace."
-    ]
-  },
-  {
-    slug: "the-case-for-a-digital-garden",
-    title: "A digital garden grows one note at a time",
-    topic: "Ideas",
-    date: "Nov 7, 2026",
-    readTime: "5 min read",
-    className: "thumb-5",
-    cover: "let it grow",
-    excerpt: "Notes don’t need to be perfect or finished to be worth keeping around.",
-    paragraphs: [
-      "A garden isn’t arranged like a museum. Some things are new, others need attention, and a few are ready to share. I like thinking about personal notes that way.",
-      "A rough note can be useful before it becomes an article. It captures the question while it’s fresh, and gives future-you a place to continue from. There’s less pressure to turn every thought into a finished essay.",
-      "Over time, notes connect. A small observation from one project suddenly makes sense in another. That’s the part I find exciting: ideas getting a chance to meet each other.",
-      "So I’m trying to write down more unfinished things, and worry less about whether they’re ready."
-    ]
-  },
-  {
-    slug: "what-i-learned-from-a-week-of-walking",
-    title: "What a week of slow walks taught me about ideas",
-    topic: "Everyday",
-    date: "Oct 31, 2026",
-    readTime: "3 min read",
-    className: "thumb-6",
-    cover: "take a pause",
-    excerpt: "Sometimes the most productive thing you can do for a stubborn problem is take it outside.",
-    paragraphs: [
-      "I started taking a short walk when I got stuck on a problem. No podcast, no checklist, no pressure to come back with a breakthrough. Just a little time away from the screen.",
-      "The surprising part wasn’t that every problem solved itself. Most didn’t. It was that I came back more willing to try a different path instead of repeating the same frustrated loop.",
-      "A change of scenery gives your attention somewhere else to land. Sometimes that’s all a tangled thought needs before it starts to untangle.",
-      "I’m keeping the walks. The breakthroughs are a nice bonus."
-    ]
-  },
-  {
-    slug: "make-the-first-version-ugly",
-    title: "Permission to make the first version a little ugly",
-    topic: "Build logs",
-    date: "Oct 24, 2026",
-    readTime: "4 min read",
-    className: "thumb-7",
-    cover: "version one",
-    excerpt: "A rough first draft isn’t a failure of taste. It’s a way to discover what the idea is asking for.",
-    paragraphs: [
-      "I can spend a lot of time choosing colours for a page that doesn’t exist yet. It feels like progress because I’m making decisions, but I’m really just postponing the more useful question: does this idea work?",
-      "A rough version answers that question sooner. It makes the gaps visible, gives me something real to react to, and turns vague opinions into specific changes.",
-      "The trick is to make “rough” mean intentionally simple, not careless. Get the important interaction working, keep the content readable, and save the tiny refinements for when they have somewhere to land.",
-      "Version one is allowed to be a little ugly. It just has to exist."
-    ]
-  },
-  {
-    slug: "keeping-the-internet-human",
-    title: "A tiny case for keeping the internet human",
-    topic: "Ideas",
-    date: "Oct 17, 2026",
-    readTime: "5 min read",
-    className: "thumb-8",
-    cover: "stay curious",
-    excerpt: "The best online spaces still feel like someone made them for another person, not for a dashboard.",
-    paragraphs: [
-      "The internet can feel very polished and very empty at the same time. Everything is optimised, every page is trying to keep you there, and it’s easy to forget that a person made the thing you’re looking at.",
-      "I keep coming back to small personal sites because they feel different. They have quirks. They tell you what someone cares about without trying to turn every visit into a funnel.",
-      "That doesn’t mean a site needs to be handmade from scratch to feel personal. It means making choices with the reader in mind: clear words, calm pages, and something genuinely useful to offer.",
-      "That’s the kind of internet I want to help make a little more of."
-    ]
-  },
-  {
-    slug: "notes-from-a-fresh-start",
-    title: "Notes from starting over, without starting from zero",
-    topic: "Everyday",
-    date: "Oct 10, 2026",
-    readTime: "4 min read",
-    className: "thumb-9",
-    cover: "begin again",
-    excerpt: "A fresh start doesn’t erase what you’ve learned. It gives you a chance to use it differently.",
-    paragraphs: [
-      "Starting over sounds dramatic, like everything before it has to be thrown away. In practice, a fresh start is usually quieter: a new folder, a simpler plan, and a better understanding of what didn’t work last time.",
-      "The useful part is what you bring with you. You already know which details matter, what you can safely postpone, and what you’d change if you had another go.",
-      "I’m trying to see restarts as edits rather than erasures. Keep the lessons, leave the clutter, and make the next step a little clearer.",
-      "That feels like a much kinder way to begin."
-    ]
-  },
-  {
-    slug: "small-habits-for-new-ideas",
-    title: "The small habit that keeps new ideas moving",
-    topic: "Ideas",
-    date: "Oct 3, 2026",
-    readTime: "4 min read",
-    className: "thumb-1",
-    cover: "keep going",
-    excerpt: "A quick note on making room for the ideas you want to come back to.",
-    paragraphs: [
-      "I used to trust myself to remember every good idea. That worked right up until the next busy day, when the thought had disappeared and I couldn’t quite remember what made it feel exciting.",
-      "Now I keep a tiny running note. One sentence is enough: what the idea is, why it caught my attention, and the next small thing I could try.",
-      "It takes less than a minute, but it turns a passing thought into something I can return to when I have time and energy.",
-      "The goal isn’t to collect more ideas. It’s to make the good ones easier to pick up again."
-    ]
-  }
-];
+const stories = window.fieldNotesStories;
+const usefulLinks = window.fieldNotesUsefulLinks;
 
 const view = document.querySelector("#view");
 const searchForm = document.querySelector("#search-form");
@@ -192,6 +31,7 @@ const recentVlogs = [
   { title: "Making my desk work better", cover: "desk refresh", className: "vlog-thumb-9", url: youtubeVideosUrl, isSample: true },
   { title: "Trying a new creative routine", cover: "new routine", className: "vlog-thumb-10", url: youtubeVideosUrl, isSample: true }
 ];
+const projects = window.fieldNotesProjects;
 let activeCategory = "All stories";
 let query = "";
 let activeBanner = 0;
@@ -341,6 +181,49 @@ function vlogCardTemplate(vlog) {
     </a>`;
 }
 
+function projectCardTemplate(project) {
+  const projectUrlAttributes = project.projectUrl.startsWith("#") ? "" : ' target="_blank" rel="noreferrer"';
+  return `
+    <article class="project-card">
+      <div class="project-cover ${escapeHtml(project.coverClass)}" aria-hidden="true">
+        <div class="project-cover-window">
+          <strong>${escapeHtml(project.coverMark)}</strong>
+          <span>${escapeHtml(project.coverText)}</span>
+        </div>
+        <span class="project-cover-category">${escapeHtml(project.category)}</span>
+      </div>
+      <div class="project-card-content">
+        <div class="project-card-meta">
+          <span>${escapeHtml(project.category)}</span>
+          <span class="project-status">${escapeHtml(project.status)}</span>
+        </div>
+        <h3>${escapeHtml(project.title)}</h3>
+        <p>${escapeHtml(project.description)}</p>
+        <div class="project-tools">${project.tools.map((tool) => `<span>${escapeHtml(tool)}</span>`).join("")}</div>
+        <div class="project-card-links">
+          <a href="${escapeHtml(project.projectUrl)}"${projectUrlAttributes}>Visit project <span aria-hidden="true">${projectUrlAttributes ? "↗" : "→"}</span></a>
+          <a href="${escapeHtml(project.repositoryUrl)}" target="_blank" rel="noreferrer">Source code <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>`;
+}
+
+function renderRecentProjects() {
+  return `
+    <section class="recent-projects" aria-labelledby="recent-projects-heading">
+      <div class="projects-section-header">
+        <div>
+          <p class="eyebrow">What I’m working on</p>
+          <h2 id="recent-projects-heading">Recent projects</h2>
+        </div>
+        <a href="#/projects">See all projects <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="project-grid project-grid--recent">
+        ${projects.slice(0, 3).map(projectCardTemplate).join("")}
+      </div>
+    </section>`;
+}
+
 function bannerSlideTemplate(banner, index) {
   return `
     <article class="banner-slide" aria-hidden="${index !== 0}">
@@ -453,6 +336,7 @@ function renderHome({ savedOnly = false } = {}) {
           </button>
         </div>` : ""}
       </section>
+      ${renderRecentProjects()}
       ${renderTwitchStream()}
       <section class="vlog-section" aria-labelledby="vlog-heading">
         <div class="vlog-section-header">
@@ -551,9 +435,11 @@ function renderHire() {
         <div class="hire-banner-copy">
           <p class="eyebrow">Work with me</p>
           <h1>Let’s build<br /><span>something good.</span></h1>
-          <p>I’m open to thoughtful projects, collaborations, and useful ideas. If you’re looking for help with a website, frontend work, or sharing a project through clear writing, let’s start a conversation.</p>
+          <p>I’m open to projects in mechatronics, electronics, and software, as well as ideas outside those fields. If something is new to me, I’ll learn what’s needed and work through it with you.</p>
           <div class="hire-actions">
-            <a class="hire-primary" href="#/socials">Get in touch <span aria-hidden="true">→</span></a>
+            <a class="hire-primary" href="https://www.instagram.com/vishwaspofficial/" target="_blank" rel="noreferrer">Message me on Instagram <span aria-hidden="true">↗</span></a>
+            <a class="hire-secondary" href="#/projects">View my projects <span aria-hidden="true">→</span></a>
+            <a class="hire-secondary" href="#/socials">See all social links <span aria-hidden="true">→</span></a>
             <a class="hire-secondary" href="https://github.com/vishwaspofficial" target="_blank" rel="noreferrer">View my GitHub <span aria-hidden="true">↗</span></a>
           </div>
         </div>
@@ -571,31 +457,103 @@ function renderHire() {
         <div class="hire-service-grid">
           <article class="hire-service-card">
             <span class="hire-service-number">01</span>
+            <h3>Mechatronics</h3>
+            <p>Connected mechanical, electrical, and software projects—from prototypes to practical systems.</p>
+          </article>
+          <article class="hire-service-card">
+            <span class="hire-service-number">02</span>
+            <h3>Electronics</h3>
+            <p>Circuit ideas, embedded devices, and hands-on hardware projects.</p>
+          </article>
+          <article class="hire-service-card">
+            <span class="hire-service-number">03</span>
+            <h3>Software</h3>
+            <p>Websites, apps, automation, and software that makes an idea useful.</p>
+          </article>
+          <article class="hire-service-card">
+            <span class="hire-service-number">04</span>
             <h3>Websites &amp; blogs</h3>
             <p>A clear, welcoming home for your work, stories, portfolio, or community.</p>
           </article>
           <article class="hire-service-card">
-            <span class="hire-service-number">02</span>
+            <span class="hire-service-number">05</span>
             <h3>Frontend experiences</h3>
             <p>Responsive pages with thoughtful interactions and a polished feel.</p>
           </article>
           <article class="hire-service-card">
-            <span class="hire-service-number">03</span>
+            <span class="hire-service-number">06</span>
             <h3>Writing &amp; ideas</h3>
             <p>Shape project notes and technical ideas into useful, readable content.</p>
           </article>
         </div>
+        <p class="hire-open-note"><strong>Have another kind of project?</strong> I’m open to learning new things and figuring out how to make it work together.</p>
       </section>
       <section class="hire-brief">
         <div>
           <p class="eyebrow">A good first message</p>
           <h2>Tell me a little about it.</h2>
         </div>
-        <p>Share what you’re building, the kind of help you need, and your timeline. I’ll get back to you through the social channel you choose.</p>
-        <a href="#/socials" aria-label="Choose a social channel to contact Vishwas">Choose a way to connect <span aria-hidden="true">→</span></a>
+        <p>Share what you’re building, the kind of help you need, and your timeline. You can message me on Instagram or find another social link.</p>
+        <a href="https://www.instagram.com/vishwaspofficial/" target="_blank" rel="noreferrer" aria-label="Connect with Vishwas on Instagram">Connect on Instagram <span aria-hidden="true">↗</span></a>
       </section>
     </div>`;
   setActiveNav("hire");
+}
+
+function renderProjects() {
+  view.innerHTML = `
+    <div class="projects-page">
+      <section class="projects-banner">
+        <p class="eyebrow">Projects &amp; work</p>
+        <h1>Things I’m building.</h1>
+        <p>A collection of projects I’m working on and ideas I’m learning through. This page will grow as I take on new work.</p>
+      </section>
+      <div class="projects-page-heading">
+        <h2>Selected projects</h2>
+        <p>${projects.length} ${projects.length === 1 ? "project" : "projects"}</p>
+      </div>
+      <div class="project-grid">
+        ${projects.length ? projects.map(projectCardTemplate).join("") : `<div class="empty-state"><strong>Projects are on the way</strong><p>Check back soon for new work.</p></div>`}
+      </div>
+      <section class="projects-contact">
+        <div>
+          <p class="eyebrow">Have an idea?</p>
+          <h2>Let’s make something together.</h2>
+        </div>
+        <a href="#/hire">Work with me <span aria-hidden="true">→</span></a>
+      </section>
+    </div>`;
+  setActiveNav("projects");
+}
+
+function usefulLinkCardTemplate(resource) {
+  return `
+    <article class="useful-link-card">
+      <div class="useful-link-card-top">
+        <span class="useful-link-mark" aria-hidden="true">↗</span>
+        <p class="eyebrow">${escapeHtml(resource.category)}</p>
+        ${resource.isSample ? '<span class="useful-link-sample">SAMPLE</span>' : ""}
+      </div>
+      <h2><a href="${escapeHtml(resource.url)}" target="_blank" rel="noreferrer">${escapeHtml(resource.title)}</a></h2>
+      <p class="useful-link-description">${escapeHtml(resource.description)}</p>
+      <a class="useful-link-visit" href="${escapeHtml(resource.url)}" target="_blank" rel="noreferrer">Visit resource <span aria-hidden="true">↗</span></a>
+    </article>`;
+}
+
+function renderUsefulLinks() {
+  view.innerHTML = `
+    <div class="useful-links-page">
+      <section class="useful-links-banner">
+        <p class="eyebrow">A small collection of good finds</p>
+        <h1>Useful links.</h1>
+        <p>Websites, tools, and ideas I’ve found useful and want to share. I’ll keep adding to this collection over time.</p>
+      </section>
+      <p class="useful-links-note">The starter entries are marked SAMPLE. Replace them with links you’ve found and want to recommend in <code>blogs/useful-links.js</code>.</p>
+      <div class="useful-links-grid">
+        ${usefulLinks.length ? usefulLinks.map(usefulLinkCardTemplate).join("") : `<div class="empty-state"><strong>No links shared yet</strong><p>Add a useful resource to <code>blogs/useful-links.js</code> to feature it here.</p></div>`}
+      </div>
+    </div>`;
+  setActiveNav("useful-links");
 }
 
 function renderSupport() {
@@ -650,6 +608,23 @@ function socialIcon(key) {
   return icons[key];
 }
 
+function socialShortcutsMarkup(profiles) {
+  return profiles.map((profile) => {
+    const href = profile.url || "#/socials";
+    const label = profile.url ? profile.name : "Discord username on the social links page";
+    const externalAttributes = profile.url ? ' target="_blank" rel="noreferrer"' : "";
+    return `<a class="social-shortcut social-shortcut--${escapeHtml(profile.key)}" href="${escapeHtml(href)}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"${externalAttributes}>${socialIcon(profile.key)}</a>`;
+  }).join("");
+}
+
+function renderSocialShortcuts() {
+  const navbar = document.querySelector("#navbar-socials");
+  const footer = document.querySelector("#footer-socials");
+  const navbarProfiles = socialProfiles.filter((profile) => ["github", "instagram", "youtube"].includes(profile.key));
+  if (navbar) navbar.innerHTML = socialShortcutsMarkup(navbarProfiles);
+  if (footer) footer.innerHTML = socialShortcutsMarkup(socialProfiles);
+}
+
 function renderSocials() {
   view.innerHTML = `
     <div class="socials-wrap">
@@ -693,6 +668,8 @@ function renderRoute() {
   bannerTimer = null;
   const [route, slug] = decodeURIComponent(location.hash.slice(2)).split("/");
   if (route === "post" && slug) renderArticle(slug);
+  else if (route === "projects") renderProjects();
+  else if (route === "useful-links") renderUsefulLinks();
   else if (route === "hire") renderHire();
   else if (route === "socials") renderSocials();
   else if (route === "support") renderSupport();
@@ -825,5 +802,6 @@ window.addEventListener("storage", (event) => {
   if (event.key === "fieldnotes-saved") renderRoute();
 });
 
+renderSocialShortcuts();
 if (!location.hash) location.replace("#/home");
 else renderRoute();

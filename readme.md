@@ -8,7 +8,7 @@ Open `index.html` in a browser. The site uses hash-based navigation, so it works
 
 ## Publish a story
 
-Open `app.js` and add a story object to the `stories` array. Each story has:
+Open `blogs/posts.js` and add a story object to the `window.fieldNotesStories` array. Each story has:
 
 - `slug`: unique URL-safe identifier
 - `title`, `topic`, `date`, `readTime`, `excerpt`
@@ -17,7 +17,7 @@ Open `app.js` and add a story object to the `stories` array. Each story has:
 - `thumbnail` (optional): image path for the card thumbnail and article cover
 - `paragraphs`: an array of story paragraphs
 
-The “Write a story” button opens this repository’s `app.js` editor on GitHub. Commit your changes to publish them. Sample stories are included to preview the layout.
+The “Write a story” button opens this repository’s `blogs/posts.js` editor on GitHub. On mobile, open the sidebar to find the button. Commit your changes to publish them. Sample stories are included to preview the layout.
 
 To use your own thumbnail, add the image to `assets/blog-thumbnails/` and set its relative path in the story object:
 
@@ -26,6 +26,14 @@ thumbnail: "./assets/blog-thumbnails/my-cover.jpg",
 ```
 
 The image is used on both the home-page card and article cover. Leave out `thumbnail` to use the generated colour cover instead. A sample image is included in `assets/blog-thumbnails/`.
+
+## Showcase projects
+
+Edit the `window.fieldNotesProjects` array in `projects/projects.js` to add or update your work. The Projects page shows the full list, while the homepage shows the first three above the Twitch player. The starter entry is this website; project entries include a title, category, status, description, tools, project link, and source link.
+
+## Share useful links
+
+Add links you want to recommend to the `window.fieldNotesUsefulLinks` array in `blogs/useful-links.js`. Each entry has a `title`, `url`, `category`, and `description`. The “Useful links” page is linked from the sidebar; its starter resources are marked as samples. Static hosting does not automatically discover new files, so add each new entry to the array in that file.
 
 ## Change the homepage banners
 
@@ -58,13 +66,14 @@ Add your QR image to the repository and keep the preview-placeholder disclaimer 
 ## Included features
 
 - Responsive YouTube-inspired header, sidebar, category chips, and story cards
-- Home page shows up to 10 blog posts and has a carousel with up to 10 vlog thumbnails; update `stories` and `recentVlogs` in `app.js` with your own content
-- Optional blog thumbnails can be uploaded to `assets/blog-thumbnails/`; the Twitch player appears above Recent vlogs on the hosted site and shows stream details when live
+- Home page shows up to 10 blog posts and has a carousel with up to 10 vlog thumbnails; update `window.fieldNotesStories` in `blogs/posts.js` and `recentVlogs` in `app.js`
+- Optional blog thumbnails can be uploaded to `assets/blog-thumbnails/`; recent projects appear above the Twitch player, which shows stream details when live
 - For real vlog entries, update the video URL, title, thumbnail label, and `className` in `recentVlogs`, then set `isSample` to `false`
-- Hire page is linked from the top bar and sidebar; update its project descriptions and contact links in `renderHire()` in `app.js`
+- Hire page is linked from the top bar and sidebar; update its service descriptions and contact links in `renderHire()` in `app.js`
+- Projects and Useful links pages are linked from the sidebar; Projects is also linked from Hire Me, and mobile visitors can open “Write a story” from the sidebar
 - Search across story titles, topics, summaries, and article text
 - Individual article pages, browser back/forward navigation, and share links
 - Like/dislike votes and displayed counts are stored locally in each reader’s browser; they are not shared or aggregated
 - Saved stories stored in the visitor’s browser
-- Social links page for GitHub, Instagram, YouTube, Twitch, X, Threads, LinkedIn, and Discord
+- Social links page for GitHub, Instagram, YouTube, Twitch, X, Threads, LinkedIn, and Discord; the footer has icon links for each, and the desktop header has GitHub, Instagram, and YouTube shortcuts
 - Donation page with a non-functional QR preview placeholder
