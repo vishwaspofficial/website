@@ -16,12 +16,5 @@ window.fieldNotesBanners = [
     caption: "Visit the support page and find out how to help this independent blog.",
     ctaLabel: "Visit donation page",
     ctaHref: "#/support"
-  },
-  {
-    image: "./assets/banners/banner-02.svg",
-    alt: "Violet and blue abstract shapes",
-    eyebrow: "WELCOME TO FIELD NOTES",
-    title: "Welcome to Field Notes.",
-    caption: "Take a look around, find a story, and say hello."
   }
 ];

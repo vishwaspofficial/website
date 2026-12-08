@@ -1,23 +1,45 @@
 window.fieldNotesUsefulLinks = [
   {
-    title: "MDN Web Docs",
-    url: "https://developer.mozilla.org/",
-    category: "Web development",
-    description: "A detailed reference for HTML, CSS, JavaScript, and browser APIs.",
+    title: "free books for everyone and every device and every field of study",
+    url: "https://welib.gl/",
+    category: "web finds",
+    description: "this website offers free books for everyone and every device and every field of study.",
     isSample: true
   },
   {
-    title: "GitHub Skills",
-    url: "https://skills.github.com/",
+    title: "free computer science books",
+    url: "https://freecomputerbooks.com/",
     category: "Learning",
-    description: "Interactive lessons for learning GitHub workflows and development tools.",
+    description: "A collection of free computer science books available for download.",
     isSample: true
   },
   {
-    title: "web.dev",
-    url: "https://web.dev/",
-    category: "Web development",
-    description: "Guides and learning resources for building better websites.",
+    title: "free books for everyone and every device and every field of study   ",
+    url: "https://oceanofpdf.com/",
+    category: "learning ",
+    description: "books to learn from.",
+    isSample: true
+  },
+  {
+    title: " looking to download or searching internet for something you should check out here first",
+    url: "https://archive.org/",
+    category: ["downloads", "learning"],
+    description: "books and many things basically big storage house of internet.",
+    isSample: true
+  },
+  {
+    title: " looking to downloading movies from  internet you should check out here first",
+    url: "https://www.naijaprey.tv/",
+    category: ["downloads", "movies"],
+    description: "movies to watch for free.",
+    isSample: true
+  },
+  {
+    title: "are you looking to watch anime online for free you should check out here first",
+    url: "https://animex.one/home",
+    category: ["anime", "movies"],
+    description: "anime to watch for free.",
     isSample: true
   }
+
 ];
